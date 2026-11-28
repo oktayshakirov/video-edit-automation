@@ -106,6 +106,7 @@ class Spotlight(Beat):
 
     MOVE = 0.85             # one glide between framings
     FILL = 0.80             # how much of the frame a region takes, at most
+    ROOM = 0.84             # 16:9: the share of the height above the subtitles
     DIM = 0.72              # how dark the spotlight makes the rest
 
     def __init__(self, image, regions, title="", snap_to=True,
@@ -140,12 +141,17 @@ class Spotlight(Beat):
         (2026-11-21 - IT WOULD HAVE AGREED went off the top at 0:15 of
         `optimizely-hack`, the ring having taken the whole height)."""
         W, H = self.frame.size
+        # **Clear of the subtitles** (2026-11-27, his review: "we overlap the
+        # text on the cover and the captions, make the box of the cover
+        # smaller"): in 16:9 the picture keeps to the top 84%.
+        room = 1.0 if self.portrait else self.ROOM
+        lift = H * (1 - room) / 2
         if region is None:
-            s = min(W / self.iw, H / self.ih) * 0.94
-            return self.iw / 2, self.ih / 2, s
+            s = min(W / self.iw, H * room / self.ih) * 0.94
+            return self.iw / 2, self.ih / 2 + lift / s, s
         x0, y0, x1, y1 = region
         rw, rh = (x1 - x0) * self.iw, (y1 - y0) * self.ih
-        s = min(W * self.FILL / rw, H * self.FILL / rh)
+        s = min(W * self.FILL / rw, H * room * self.FILL / rh)
         # Never closer than 2.6x the source: past that a still turns to mush.
         s = min(s, 2.6)
         cy = (y0 + y1) / 2 * self.ih
@@ -156,7 +162,7 @@ class Spotlight(Beat):
             s = min(s, (H * self.FILL - extra - 2 * pad) / (rh * push))
             # centre the region and its label as one block
             cy += extra / 2 / s
-        return (x0 + x1) / 2 * self.iw, cy, s
+        return (x0 + x1) / 2 * self.iw, cy + lift / s, s
 
     def _times(self):
         rv = list(self.reveals or [])

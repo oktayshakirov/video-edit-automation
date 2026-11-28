@@ -95,7 +95,13 @@ class Lesson(Beat):
 
     # --- drawing -------------------------------------------------------------
 
+    # The frame's kicker on a rule card (2026-11-27, his review: "on those
+    # cards on top left add some text saying lesson learned").
+    KICKER = {"learned": "LESSON LEARNED"}
+
     def content(self, out: Image.Image, f: float) -> None:
+        if self.kind in self.KICKER:
+            self.heading(out, self.KICKER[self.kind], f)
         t = self.at(f)
         t0 = self._t0()
         e = ease_out(min(1.0, max(0.0, (t - self.start) / 0.45)))

@@ -45,9 +45,24 @@ def _ease(p: float) -> float:
     return 1 - (1 - p) ** 3
 
 
+# **A mark is read before the picture goes** (2026-11-27, his review: "when
+# we show '7 of 13 overstated' badge we don't leave enough time for the
+# viewer to read it, we do that often"). The mark lands no later than this
+# before the shot ends, whatever `verdict_at` asked for.
+READ = 1.7
+
+
+def landing(at: float, hold: float) -> float:
+    """`verdict_at`, moved earlier when the shot would end within `READ`."""
+    if hold <= 0:
+        return at
+    return max(0.12, min(at, (hold - READ) / hold))
+
+
 class VerdictShot:
     def __init__(self, inner, spec, start: float, hold: float, frame,
                  at: float = 0.45):
+        at = landing(at, hold)
         kind, label = (spec, "") if isinstance(spec, str) else (spec[0], spec[1])
         if kind not in ("wrong", "right"):
             raise ValueError(f"verdict must be 'wrong' or 'right', not {kind!r}")

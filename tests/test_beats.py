@@ -167,6 +167,29 @@ PAYLOADS = {
                "1 square = 25 addresses"),
     # (kind, text, note, value, pips, label): a count with its pips.
     "lesson": ("count", "mistakes", "that mattered most", "5", True),
+    # (cover, title, note, facts, kicker): a square cover, whole.
+    "book": ("<photo>", "Stop Making AI Slop", "Why most AI videos die in seven seconds",
+             ["14 chapters", "62:49"], "Book three"),
+    # (groups, title): article titles flowing into a cover.
+    "distill": ([(["Why does tinnitus get louder at night?", "Brown noise vs white noise",
+                   "Can your jaw cause tinnitus?"], "<photo>", "96 articles", "1 book")],
+                "YEARS OF ARTICLES"),
+    # (rows, title): two versions of a line, what differs marked.
+    "diff": ([("On the cover", "Why Your Ears Ring"),
+              ("In the form", "The No-Nonsense Guide to Why Your Ears Ring")],
+             "ONE SUBTITLE, TWO VERSIONS"),
+    "ask": ("\U0001F575\uFE0F", "Is there an honest way?"),
+    "playtime": ([("<photo>", 3454, "57:34"), ("<photo>", 3824, "63:44")], "PLAYTIME"),
+    "shelf": ([("<photo>", "Book one"), ("<photo>", "Book two")], "ONE OF A KIND"),
+    "drop": (["<photo>", "<photo>"], [("<photo>", "Spotify")], "WHERE THEY ARE"),
+    "chat": ([("me", "fix it pls"), ("ai", "Fixed. Added to the notes.", "\u2705")],
+             {"me": ("<photo>", "Me", "right"), "ai": ("<photo>", "Claude", "left")}),
+    "tiles": ([("~1 h", "an hour long", "\u23F1\uFE0F"), ("13", "chapters", "\U0001F4DA")],
+              "THE SHAPE"),
+    "ratio": ([("The draft", 5, "roughly half", "wrong"),
+               ("The studies", (1, 2), "one in ten to one in five", "right")], "ONE CLAIM"),
+    "say": (["Across five books,", "342 checked claims."], ["342"]),
+    "searchbar": ("how to earn money with audiobooks", "<photo>"),
 }
 
 
@@ -213,7 +236,11 @@ def _payload(name):
             return CUTOUT
         if isinstance(v, list):             # `reel` nests its media in items
             return [tuple(PHOTO if x == "<photo>" else x for x in it)
-                    if isinstance(it, tuple) else it for it in v]
+                    if isinstance(it, tuple) else PHOTO if it == "<photo>" else it
+                    for it in v]
+        if isinstance(v, dict):             # `chat`'s people: avatar first
+            return {k: tuple(PHOTO if x == "<photo>" else x for x in t)
+                    if isinstance(t, tuple) else t for k, t in v.items()}
         return v
     return tuple(sub(v) for v in PAYLOADS[name])
 
@@ -345,7 +372,7 @@ def test_every_beat_class_is_registered():
     for fam in ("column", "wide", "scale", "plot", "annotate", "reel", "post",
                 "spotlight", "blindsign", "shares", "sweep", "mnemonic", "stake",
                 "behind", "pile", "lookalike", "airgap", "relay", "breach", "diary",
-                "voice", "wall", "phones", "lesson",
+                "voice", "wall", "phones", "lesson", "book", "story",
                 "reserve", "ponzi", "peers", "honeypot", "tiers"):
         mod = importlib.import_module(f"video_automation.longform.beats.{fam}")
         for obj in vars(mod).values():

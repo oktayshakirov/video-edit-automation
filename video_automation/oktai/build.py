@@ -49,7 +49,7 @@ MEDIA = (".mov", ".mp4", ".m4v", ".m4a", ".wav", ".mp3", ".aiff", ".aif")
 # after 200: "sped up
 # slightly"), 190 before - the long form 1.17x -> ~1.32x. Captions, cuts and
 # the camera box are timed from the same edit, so they follow.
-TARGET_WPM = 215
+TARGET_WPM = 205       # 215 until 2026-11-27 ("maybe too quick ... 5%")
 # The long form's subtitles: YouTube yellow, small, at the bottom (the
 # editor, 2026-11-23). The Short has its own captions.
 SUBTITLES = (255, 214, 10)
@@ -62,7 +62,7 @@ MUSIC = "oktai-bed"
 # 12 dB under the other channels' beds (6 until 2026-11-24): under his voice
 # by ~17 dB, where mixing guides put music under narration (18-20 dB) - his
 # pick of four samples, "new tone" with the bed 6 dB lower.
-MUSIC_LUFS = -35.0
+MUSIC_LUFS = -33.0     # -35 until 2026-11-27 ("just slightly louder")
 DESKTOP = Path(os.environ.get("OKTAI_OUT", Path.home() / "Desktop"))
 # His face photos for covers, kept across videos (the editor, 2026-11-25:
 # "keep couple of my faces for thumbnails ... we will create more in future

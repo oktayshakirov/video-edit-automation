@@ -143,6 +143,15 @@ class Shot:
     # landing `verdict_at` of the way in (`core/verdict.py`, 2026-11-21).
     verdict: "str | tuple | None" = None
     verdict_at: float = 0.45
+    # Long form: False hides the subtitles under this shot's sentences - a
+    # list the viewer reads on screen, the `say` beat's big type (2026-11-27,
+    # his review: "where we list the steps remove the captions, because we
+    # already see them").
+    subtitle: bool = True
+    # A drawn beat: every item up at once, on its first caption (2026-11-27,
+    # his review: "show all cards already on the screen" - a list shown
+    # before, now recalled).
+    together: bool = False
     # Any shot: a blinking red "REC" dot in the frame's top right - a page
     # being read aloud, recorded (`core/rec.py`, 2026-11-24).
     rec: bool = False

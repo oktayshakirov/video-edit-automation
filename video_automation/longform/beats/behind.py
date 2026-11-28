@@ -43,6 +43,7 @@ anything the matte frays on.
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 import cv2
@@ -97,8 +98,15 @@ class Behind(Beat):
 
     PLAIN_DIM = 0.88        # `cut=False`: the photo whole, a touch darker for the word
 
+    # **`tone="warning"`** (2026-11-27, his review: "make it better with red
+    # text, sfx and the bg turning red as warning"): the word in red, and once
+    # it lands the room pulses red twice and stays tinted. The build cues his
+    # error sound on the landing (`longform.build._cues`).
+    WARN = (235, 64, 52)
+
     def __init__(self, image, word, line="", entry="fly", room=None, cut=True,
-                 **kw):
+                 tone="gold", **kw):
+        self.tone = tone
         if entry not in self.ENTRIES:
             raise ValueError(f"behind: entry={entry!r}, not one of {self.ENTRIES}")
         if not cut and (entry != "fly" or room is not None):
@@ -148,6 +156,8 @@ class Behind(Beat):
             alpha = np.zeros(rgb.shape[:2], np.float32)
         elif alpha is None:
             alpha = vision.matte(rgb)
+        elif self._is_cutout(alpha):
+            return self._fit(rgb, alpha)
 
         # Cover the frame with headroom for the push, the subject centred
         # across it: a landscape photo in 9:16 keeps the person, not the
@@ -166,6 +176,52 @@ class Behind(Beat):
             room = (rgb.astype(np.float32) * self.PLAIN_DIM).astype(np.uint8)
             return person, room, alpha, ox, oy
         return person, self._room(rgb, alpha), alpha, ox, oy
+
+    @staticmethod
+    def _is_cutout(alpha) -> bool:
+        """A cut-out PNG: its own alpha, empty along the top corners - a
+        person already lifted off any room, like his cover cut-outs."""
+        h, w = alpha.shape
+        k = max(2, int(min(w, h) * 0.04))
+        return (float(alpha[:k, :k].max()) < 0.05
+                and float(alpha[:k, -k:].max()) < 0.05)
+
+    # **A cut-out is fitted, not blown up** (2026-11-26, the editor on the
+    # ai-audiobooks draft: "the photo of me ... is very big and goes out of
+    # the viewport"). Covering the frame is right for a photo with its own
+    # room; a cut-out has none, and scaled to cover it showed a forehead and
+    # a chin. Now the whole subject, standing on the frame's bottom edge,
+    # its head under the watermark band, on the brand's own dark with a
+    # soft glow of its colour behind the head.
+    FIT_H = 0.84            # the subject's height, of the frame's
+    FIT_W = (0.56, 0.92)    # its widest, of the frame's width: 16:9, 9:16
+
+    def _fit(self, rgb, alpha):
+        W, H = self.frame.size
+        rows = np.nonzero((alpha > 0.5).any(axis=1))[0]
+        cols = np.nonzero((alpha > 0.5).any(axis=0))[0]
+        y0, y1, x0, x1 = rows[0], rows[-1] + 1, cols[0], cols[-1] + 1
+        rgb, alpha = rgb[y0:y1, x0:x1], alpha[y0:y1, x0:x1]
+        bh, bw = alpha.shape
+        k = min(H * self.FIT_H / bh, W * self.FIT_W[self.portrait] / bw)
+        nw, nh = int(round(bw * k)), int(round(bh * k))
+        rgb = cv2.resize(rgb, (nw, nh), interpolation=cv2.INTER_AREA)
+        alpha = cv2.resize(alpha, (nw, nh), interpolation=cv2.INTER_LINEAR)
+        px, py = (W - nw) // 2, H - nh
+        canvas = np.zeros((H, W, 3), np.uint8)
+        a_full = np.zeros((H, W), np.float32)
+        canvas[py:py + nh, px:px + nw] = rgb
+        a_full[py:py + nh, px:px + nw] = alpha
+        person = np.dstack([canvas, (a_full * 255).astype(np.uint8)])
+        # The room: the brand's near-black, a bloom of its colour behind the
+        # head, a vignette - the portfolio's sky, not a filled hole.
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        hx, hy = W / 2, py + nh * 0.30
+        bloom = np.clip(1 - np.hypot(xx - hx, (yy - hy) * 1.2) / (H * 0.75), 0, 1) ** 2
+        base = np.array([10, 9, 14], np.float32)
+        tint = np.array(self.brand.primary, np.float32)
+        room = base + bloom[..., None] * (tint * 0.22)
+        return person, room.astype(np.uint8), a_full, 0.0, 0.0
 
     def _backdrop(self, path, sw, sh):
         """A separate room picture covering the subject layer's size, softened
@@ -251,7 +307,9 @@ class Behind(Beat):
         x = (W - tw) / 2
         for c, cw in zip(self.word, widths):
             ds.text((x, y + size * 0.03), c, font=f, fill=(0, 0, 0, 175))
-            d.text((x, y), c, font=f, fill=(*self.brand.primary, 255))
+            ink = self.WARN if getattr(self, "tone", "gold") == "warning" \
+                else self.brand.primary
+            d.text((x, y), c, font=f, fill=(*ink, 255))
             x += cw + track
         shadow = shadow.filter(ImageFilter.GaussianBlur(max(2, size * 0.06)))
         shadow.alpha_composite(layer)
@@ -454,8 +512,33 @@ class Behind(Beat):
             out = self._over(out, placed(self.person, zp, W * 0.005 * e, travel))
         return out
 
+    def _person_alpha(self):
+        """Where the subject covers the frame (its start place: the push is a
+        few percent), so the warning tints the room around it."""
+        if not hasattr(self, "_pa"):
+            W, H = self.frame.size
+            a = self.person[..., 3].astype(np.float32) / 255.0
+            m = np.float32([[1, 0, self.ox], [0, 1, self.oy]])
+            self._pa = cv2.warpAffine(a, m, (W, H), flags=cv2.INTER_LINEAR)
+        return self._pa
+
+    def warn_at(self) -> float:
+        """When the word lands in front - the warning's moment."""
+        return self._reveal(0, 0.06) + self.ARRIVE
+
     def _with_label(self, out, t):
         W, H = self.frame.size
+        if self.tone == "warning" and t >= self.warn_at():
+            k = t - self.warn_at()
+            # Two pulses, then a steady tint; the room only - the person and
+            # the word are drawn over it already, so tint where the room shows.
+            pulse = 0.55 * max(0.0, math.sin(min(k, 0.9) / 0.9 * 2 * math.pi)) ** 2
+            level = 0.30 * min(1.0, k / 0.25) + pulse
+            mask = 1.0 - self._person_alpha()
+            red = np.array(self.WARN, np.float32)
+            grey = out.mean(axis=2, keepdims=True)
+            tinted = out * (1 - level) + (grey * 0.25 + red * 0.30) * level
+            out = out * (1 - mask[..., None]) + tinted * mask[..., None]
         img = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
         if self.label is not None:
             q = ease_out(min(1.0, max(0.0, (t - self._reveal(1, 0.45)) / 0.35)))

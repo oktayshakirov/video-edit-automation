@@ -103,7 +103,17 @@ def _n(s: str) -> str:
 TV_OFF_CLEAR = 1.4      # s before the end the box starts to leave (`TvOff` is
                         # 0.55): at 0.9 it was gone 0.14 s before the TV-off and
                         # the two read as one motion (2026-11-24)
-SENTENCE_TAIL = 0.25    # the box stays this long after its sentence's last word
+# The fade ends this long after the sentence's last word - before it, since
+# 2026-11-27 (his review: "the facecam needs to disappear a couple of frames
+# earlier so there is no part where I don't look in the camera", and frames
+# of the next take at 2:09 and 2:45): he looks away as the word ends.
+SENTENCE_TAIL = -0.12
+# **Gone before the next shot** (2026-11-27, his review: "the facecam has a
+# short part of the next clip, needs to disappear earlier, this is a common
+# issue" - seven times in one video). The fade ended 0.25 s after the last
+# word, inside the next sentence's push. Now it ends with the word, and never
+# later than this before the next sentence begins.
+EXIT_BEFORE_NEXT = 0.40
 
 
 def cues(srt: Path, on: list | None = None, hook: float | None = 3.0,
@@ -130,9 +140,12 @@ def cues(srt: Path, on: list | None = None, hook: float | None = 3.0,
     out = []
     if hook:
         end = min(caps, key=lambda c: abs(c[1] - hook))[1]
-        out.append((caps[0][0], max(end, caps[0][1])))
+        out.append((caps[0][0], max(end, caps[0][1]), None))
     for item in on or []:
-        phrase, secs = (item, 4.0) if isinstance(item, str) else item
+        # A third element places the box ("tr": top right) for that line,
+        # where the picture leaves the corner free (2026-11-27).
+        corner = item[2] if not isinstance(item, str) and len(item) > 2 else None
+        phrase, secs = (item, 4.0) if isinstance(item, str) else item[:2]
         want = _n(phrase)
         hit = None
         for i, (a, b, text) in enumerate(caps):
@@ -144,28 +157,31 @@ def cues(srt: Path, on: list | None = None, hook: float | None = 3.0,
             raise ValueError(f"facecam: no caption starts with {phrase!r}")
         a = caps[hit][0]
         b = min((c[1] for c in caps[hit:]), key=lambda e: abs(e - (a + secs)))
-        out.append((a, b))
+        out.append((a, b, corner))
     if last:
         speech_end = caps[-1][1]
         a = next((c[0] for c in caps if c[0] >= speech_end - last), caps[-1][0])
-        out.append((a, speech_end))
+        out.append((a, speech_end, None))
     if sentences:
-        out = [(a, _sentence_end(a, b, sentences)) for a, b in out]
-    out.sort()
+        out = [(a, _sentence_end(a, b, sentences), c) for a, b, c in out]
+    out.sort(key=lambda w: w[0])
     merged = []
-    for a, b in out:                     # overlapping or near cues become one
-        if merged and a <= merged[-1][1] + 1.0:
-            merged[-1] = (merged[-1][0], max(b, merged[-1][1]))
+    for a, b, c in out:                  # overlapping or near cues become one
+        if merged and a <= merged[-1][1] + 1.0 and c == merged[-1][2]:
+            merged[-1] = (merged[-1][0], max(b, merged[-1][1]), c)
         else:
-            merged.append((a, b))
+            merged.append((a, b, c))
     return merged
 
 
 def _sentence_end(a: float, b: float, sentences: list) -> float:
     """`b`, but no later than the end of the sentence spoken at `a`."""
-    for s0, s1 in sentences:
+    for i, (s0, s1) in enumerate(sentences):
         if s0 - 0.15 <= a <= s1:
-            return max(a + 0.5, min(b, s1 + SENTENCE_TAIL))
+            end = min(b, s1 + SENTENCE_TAIL)
+            if i + 1 < len(sentences):
+                end = min(end, sentences[i + 1][0] - EXIT_BEFORE_NEXT)
+            return max(a + 0.5, end)
     return b
 
 
@@ -446,6 +462,8 @@ def apply(video: Path, out: Path, edl: Path, srt: Path | None = None,
         srt or video.with_suffix(".srt"), on, hook, last, sentences)
     if not windows:
         raise ValueError("facecam: no cue windows")
+    # Each window may name its own corner; the rest take `corner`.
+    windows = [(w[0], w[1], w[2] if len(w) > 2 and w[2] else corner) for w in windows]
 
     fw, fh, fdur = _probe(face)
     if crop is None:
@@ -464,26 +482,28 @@ def apply(video: Path, out: Path, edl: Path, srt: Path | None = None,
     # picture off under it (2026-11-24: "the face cam needs to disappear
     # before the screen goes off").
     if windows and dur - windows[-1][1] < 3.0:
-        windows = list(windows[:-1]) + [(windows[-1][0], dur - TV_OFF_CLEAR)]
+        windows = list(windows[:-1]) + [(windows[-1][0], dur - TV_OFF_CLEAR,
+                                         windows[-1][2])]
     work = Path(tempfile.mkdtemp(prefix="facecam-cues-"))
     clips = []
-    for k, (a, b) in enumerate(windows):
+    for k, (a, b, c) in enumerate(windows):
         a, b = max(0.0, a - 0.1), min(dur, b + 0.2)
         pieces = _pieces(plan["segments"], a, b, offset)
         if not pieces:
             continue
         clip = _cue_clip(face, pieces, box_crop, bw, bh, brand,
                          work / f"cue{k:02d}.mov")
-        clips.append((a, clip))
+        cx, cy, _, _ = layout(W, H, c)
+        clips.append((a, clip, cx, cy))
 
     pad = SHADOW + SLIDE
     cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(video)]
-    for a, clip in clips:
+    for a, clip, _, _ in clips:
         cmd += ["-itsoffset", f"{a:.3f}", "-i", str(clip)]
     chain, last_lbl = [], "0:v"
-    for k in range(len(clips)):
+    for k, (_, _, cx, cy) in enumerate(clips):
         lbl = f"v{k}"
-        chain.append(f"[{last_lbl}][{k + 1}:v]overlay=x={x - pad}:y={y - SHADOW}"
+        chain.append(f"[{last_lbl}][{k + 1}:v]overlay=x={cx - pad}:y={cy - SHADOW}"
                      f":eof_action=pass:format=auto[{lbl}]")
         last_lbl = lbl
     cmd += ["-filter_complex", ";".join(chain), "-map", f"[{last_lbl}]",
@@ -491,7 +511,7 @@ def apply(video: Path, out: Path, edl: Path, srt: Path | None = None,
             "-preset", "medium", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
             str(out)]
     subprocess.run(cmd, check=True)
-    for _, clip in clips:
+    for _, clip, _, _ in clips:
         clip.unlink(missing_ok=True)
     work.rmdir()
     print(f"facecam: {len(clips)} cue(s) -> {out}")

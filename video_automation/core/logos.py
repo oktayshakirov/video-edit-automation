@@ -71,6 +71,32 @@ def _badges() -> dict[str, str]:
           <span class=w style="color:#2EAD33;font-size:86px">Playwright</span></div>""",
         "kokoro": """<div class=c style="background:#14141a;border:10px solid #ffdb70;box-sizing:border-box">
           <span class=w style="color:#ffdb70">Kokoro</span></div>""",
+        # The audiobook stores (ai-audiobooks, 2026-11-26): drawn marks, as
+        # for the tools above - the brands' own colours, no downloaded art.
+        "spotify": """<div class=c style="background:#1DB954">
+          <svg viewBox="0 0 512 512" style="position:absolute;width:62%;left:19%;top:21%">
+          <g fill="none" stroke="#000" stroke-linecap="round">
+          <path d="M96 190 Q256 130 416 205" stroke-width="44"/>
+          <path d="M120 285 Q256 235 392 296" stroke-width="36"/>
+          <path d="M145 370 Q256 332 366 380" stroke-width="30"/></g></svg></div>""",
+        "google-play": f"""<div class=c style="background:#fff">
+          <svg viewBox="0 0 512 512" style="position:absolute;width:56%;left:24%;top:22%">
+          {_svg_path("google-playstore").replace("<path", "<path fill='#01875f'")}</svg></div>""",
+        "authors-republic": """<div class=c style="background:#1b2a4a">
+          <span class=w style="color:#fff;font-size:84px;line-height:1.0">Author's<br>
+          <b style="color:#f2b84b">Republic</b></span></div>""",
+        "macbook": """<div class=c style="background:#f2f2f5">
+          <svg viewBox="0 0 512 512" style="position:absolute;width:86%;left:7%;top:7%">
+          <rect x="86" y="120" width="340" height="220" rx="18" fill="#2b2b33"
+                stroke="#3a3a44" stroke-width="14"/>
+          <rect x="112" y="146" width="288" height="168" rx="6" fill="#0d0d12"/>
+          <path d="M40 360 H472 L448 392 H64 Z" fill="#8d8d96"/>
+          <rect x="224" y="360" width="64" height="10" rx="5" fill="#8d8d96"/>
+          <text x="256" y="252" text-anchor="middle" font-family="Helvetica Neue,Arial"
+                font-weight="700" font-size="58" fill="#FFD43B">py</text>
+          </svg></div>""",
+        "chatgpt": """<div class=c style="background:#10a37f">
+          <span class=w style="color:#fff;font-size:92px">ChatGPT</span></div>""",
     }
 
 

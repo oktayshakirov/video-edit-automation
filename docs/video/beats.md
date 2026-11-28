@@ -2082,3 +2082,28 @@ plays clean, then drains of colour and takes a red cross with a stamped
 label - or a green tick for `"right"`. For showing the mistake rather than
 describing it: a generic stock clip under a specific line, the overcorrected
 slideshow, the "obvious fix" quote. `core/verdict.py`.
+
+
+## OktAI audiobook beats (2026-11-27)
+
+Reusable graphics added with the AI audiobook pair. `book`, `distill` and
+`diff` live in `beats/book.py`; the other entries live in `beats/story.py`.
+Pass each constructor's positional arguments as the shot's `payload`.
+
+| Beat | Payload | What it shows |
+| --- | --- | --- |
+| `book` | `(cover, title, note, facts, kicker)` | A square cover kept whole, with facts on chips. |
+| `distill` | `(groups, title)` | Groups of article titles flowing into their book cover; each group is `(titles, cover, before, after)`. |
+| `diff` | `(rows, title, kinds)` | Labelled versions of a line with their differences marked; rows are `(label, text)`. |
+| `ask` | `(emoji, question, note)` | An animated emoji and a question. |
+| `playtime` | `(items, title, total)` | A playhead across segments of actual length; items are `(cover, seconds, label)`. |
+| `shelf` | `(covers, title)` | Individual covers flipping over from sealed cards; entries are `(cover, label)`. |
+| `drop` | `(covers, badges, title)` | Store badges dropping onto products; badges are `(image, label)`. |
+| `chat` | `(messages, people, title)` | Messages and typing dots with avatars; people map a name to `(avatar, label, side)`. |
+| `tiles` | `(items, title)` | Square fact tiles; items are `(value, label, emoji)`. |
+| `ratio` | `(rows, title, n)` | People lit to illustrate shares or ranges; rows are `(label, share, note, kind)`. |
+| `say` | `(phrases, gold)` | Cinematic type with selected words in gold; use `subtitle=False` to avoid duplicate text. |
+| `searchbar` | `(query, clip, focus)` | A typed query above its results recording, without browser chrome. |
+
+The same beats accept the current brand and frame; their caption-aligned
+reveal times come from the shot, as for the existing drawn graphics.

@@ -65,6 +65,8 @@ from .base import (DRAW, POP, RISE, Beat, _display, _font, _hex,  # noqa: F401
                    _mark_bottom, _round_corners, _smooth, _unit)
 from .annotate import Anatomy, Callout, Diagram, Map, Quorum
 from .behind import Behind
+from .book import Book, Diff, Distill
+from .story import Ask, Chat, Drop, Playtime, Ratio, Say, Searchbar, Shelf, Tiles
 from .pile import Pile
 from .blindsign import BlindSign
 from .sweep import Sweep
@@ -105,7 +107,8 @@ __all__ = [
     "Callout", "Diagram", "Map", "Anatomy", "Quorum", "Reel", "Post",
     "Spotlight", "BlindSign", "Shares", "Sweep", "Mnemonic", "Stake",
     "Behind", "Pile", "Lookalike", "Airgap", "Relay", "Breach", "Reserve", "Ponzi", "Peers", "Honeypot",
-    "Tiers", "Voice", "Wall", "Phones",
+    "Tiers", "Voice", "Wall", "Phones", "Book", "Distill", "Diff",
+    "Ask", "Playtime", "Shelf", "Drop", "Chat", "Tiles", "Ratio", "Say", "Searchbar",
     "DRAW", "POP", "RISE",
 ]
 
@@ -157,6 +160,18 @@ BEATS = {
     "wall": Wall,
     "phones": Phones,
     "lesson": Lesson,
+    "book": Book,
+    "distill": Distill,
+    "diff": Diff,
+    "ask": Ask,
+    "playtime": Playtime,
+    "shelf": Shelf,
+    "drop": Drop,
+    "chat": Chat,
+    "tiles": Tiles,
+    "ratio": Ratio,
+    "say": Say,
+    "searchbar": Searchbar,
 }
 
 # How many things a beat reveals, which is what its `reveals` list has to be as
@@ -244,6 +259,25 @@ _COUNT = {
     "voice": lambda p: len(p[0]),
     "wall": lambda p: len(p[0]),
     "phones": lambda p: len(p[0]),
+    # The cover and its words, then one reveal per fact chip.
+    "book": lambda p: 1 + (len(p[3]) if len(p) > 3 else 0),
+    # Every group's cards, then one reveal per group flowing into its cover.
+    "distill": lambda p: 1 + len(p[0]),
+    "diff": lambda p: len(p[0]),
+    # The question, typed under its lens.
+    "ask": lambda p: 1,
+    # The track and its sweep.
+    "playtime": lambda p: 1,
+    # The sealed cards, then the turn (the flips spread across the shot).
+    "shelf": lambda p: 2,
+    # One per badge falling.
+    "drop": lambda p: len(p[1]),
+    "chat": lambda p: len(p[0]),
+    "tiles": lambda p: len(p[0]),
+    "ratio": lambda p: len(p[0]),
+    # One phrase per caption.
+    "say": lambda p: len(p[0]),
+    "searchbar": lambda p: 1,
 }
 
 

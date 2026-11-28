@@ -64,6 +64,10 @@ class Brand:
     # replaced a ruled grid that was identical on both channels and stepped a
     # whole pixel at a time — see `core.backdrop`.
     backdrop: str | None = None
+    # The ruled ground's lines and bloom (`beats.base.grid_ground`): None takes
+    # `primary`. OKTAI's is grey - gold lines on near-black read brown (his
+    # review, 2026-11-27: "make it black grey gradient").
+    ground_tint: RGB | None = None
     logo: Path | None = None      # a mark that already carries the domain
     mascot: Path | None = None    # a face that does not, and needs the wordmark
     mascot_crop: float = 1.0      # fraction of the asset's height to keep
@@ -226,6 +230,7 @@ OKTAI = Brand(
     # to a few dim stars, because a full starfield behind type was rejected
     # on tinnitus (`tinnitus-galaxy`).
     backdrop="oktai-night",
+    ground_tint=(150, 150, 158),
     # No watermark on the videos: it promotes a domain, and this channel is
     # the person. The wordmark stays for thumbnails and cards.
     watermark=False,

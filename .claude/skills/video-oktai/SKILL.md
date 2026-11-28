@@ -88,7 +88,7 @@ name, the formats, the topic slate, the look, and section 7 (links). Then
    the Short never pitches.
 4. **Write the picture first** (`workflow.md`, "Write the picture
    first"), then run **`tools/visual_check.py`** on both files and answer
-   every flag before the draft: one line per sentence, what the viewer sees.
+   every flag before the handover: one line per sentence, what the viewer sees.
    Every chapter shows something real - a scripted screen, a played sound,
    a logo, our own graphics or Shorts - and a mistake is shown and marked
    (`Shot(verdict=)`), not just named. For this channel:
@@ -103,12 +103,14 @@ name, the formats, the topic slate, the look, and section 7 (links). Then
    for him"`): problem, stake, a counted promise; chapters named inside a
    sentence (`Section.lead`); every example introduced; "I", plain short
    sentences; "Claude made it" where Claude did.
-5. **Check, then draft.** `tools/script_check.py`, `tools/opening_check.py`
+5. **Check, no render.** `tools/script_check.py`, `tools/opening_check.py`
    and `tools/retention_check.py` on both files; fix or explain every flag.
-   Then a **draft render** of both (`build_long(..., draft=True)` /
-   `build_short(..., draft=True)` from `video_automation.oktai`): a Kokoro
-   voice reads it, so the picture and the timing can be checked before
-   anyone records. Look at frames; drafts are never shipped.
+   **No draft render before the recording** (his call, 2026-11-26: "we
+   waste time, battery and usage ... start rendering after we have my
+   recordings each time"). Part 1 renders nothing - no Kokoro draft, no
+   screen takes, no frame sheets. The first render is Part 2's, with his
+   voice; the picture is checked there. `draft=True` stays in the code for
+   when he asks for one.
 6. **Hand him the script.** `tools/oktai_script.py <name>` writes
    **`~/Desktop/<name>-script.html`** (always the Desktop - his call,
    2026-11-21; dark, numbered, CAM marks, a teleprompter with a Start
@@ -135,13 +137,26 @@ name, the formats, the topic slate, the look, and section 7 (links). Then
    the room's echo after words - "room after words", dry under -20 dB). A clipping peak, a noisy room
    or a missing face is cheaper to re-record now than to hide later; say
    exactly what to change.
+   **Grade the camera** (2026-11-27, his call: "I just want a good looking
+   facecam video, the original is plain"): `tools/oktai_grade.py <name>`
+   mirrors the take (he faces the video, not away from it) and applies his
+   look (`assets/brand/oktai/facecam-look.cube`, fitted from his Final Cut
+   grade) into `long-cam.mp4` / `short-cam.mp4`; the voice still comes from
+   the original. If he sends his own graded file, clone it to those two
+   names instead, and re-fit the look from the pair (`oktai_grade.fit`).
 8. **Build both** - the project files' `main()` call `build_long` /
    `build_short` without `draft`, which finds the recordings, transcribes
    them locally, keeps the last good take of each line, cuts the rest, and
    adds the camera box (`docs/video/projects/oktai.md`). Then **the chapter
-   Shorts**: one per chapter, cut from the long form with `oktai.from_long`
-   (same intro, one chapter, its fix last) - nothing new to record
-   (`projects/oktai.md`, "Shorts from the long form"). Listen to every
+   Shorts, after he has approved the long form**: **one Short per two or
+   three chapters, the strongest parts only** - not one per chapter (his
+   call, 2026-11-27: "instead of making 5-6 Shorts for each step maybe we
+   make one Short for 2-3 at once and make less parts showing the most
+   important parts"), cut from the long form with `oktai.from_long` -
+   nothing new to record (`projects/oktai.md`, "Shorts from the long
+   form"). Every Short, the pair's own included, has **one point said
+   plainly at its end** - a Short that lists steps and stops "is losing
+   me ... no clear point" (2026-11-27). Listen to every
    build by transcription against the script before handing it over; a
    take the matching spliced is pinned (`pins=`), a word to lose is
    dropped (`drops=`). Lines added after a take go in `PICKUPS`: the

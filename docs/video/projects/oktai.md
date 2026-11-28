@@ -20,8 +20,10 @@ build differs from the crypto and tinnitus pairs - everything else
 ## The run
 
 `/video-oktai` (`.claude/skills/video-oktai/SKILL.md`): topic, research,
-both scripts and a Kokoro *draft* render, then `tools/oktai_script.py
-<name>` hands Oktay the page to read and the run stops. When the recordings
+both scripts and their checks, then `tools/oktai_script.py <name>` hands
+Oktay the page to read and the run stops. **Nothing is rendered before his
+recording** (his call, 2026-11-26: a Kokoro draft "wastes time, battery and
+usage"); the first render is the real one, with his voice. When the recordings
 arrive in `~/Movies/OktAI/<name>/` (`long.*`, `short.*`, optional
 `long-cam.*` / `short-cam.*`), `tools/oktai_recording_check.py`
 checks them and `video_automation.oktai.build_long` / `build_short` build the
@@ -223,6 +225,28 @@ every halving of distance; aim it at the mouth from slightly to the side;
 something soft behind the mic and on the desk. Pickups in the same place,
 distance and gain as the take - his were another room, 3 dB boomier.
 
+**From the ai-audiobooks draft (2026-11-26):**
+
+- **A square product is never in a player.** "The player component doesn't
+  work well for audiobook covers since they are square and being cropped
+  inside a landscape box. Also no time and link needed for them." A cover is
+  the `book` beat (whole, on a turn, its facts as chips); a row of covers is
+  `logos` (square tiles now); a cover's parts are walked with `spotlight`.
+- **New components, so the videos don't look identical** ("add some new
+  reusable components and don't make all videos look identical"): `book`,
+  `distill` (real article titles flowing into the book they became) and
+  `diff` (two versions of a line, the difference marked) - in
+  `toolbox.md`. Each video should bring at least one beat the last one
+  did not have.
+- **A cut-out of him is fitted, not blown up** ("the photo of me ... is very
+  big and goes out of the viewport"): `behind` fits a transparent PNG
+  whole, standing on the bottom edge, on the brand's dark with a glow.
+- **A consent banner is removed, never clicked** - the Osano one on
+  authorsrepublic.com joined `screenplay.CONSENT`; fixed menu bars and
+  floating widgets go in the take's `hide=`.
+- **No same cut-out twice** in one video: the close calls back the
+  opener's shortcut, marked, instead.
+
 ## Shorts from the long form (2026-11-23)
 
 He reads one script; the long form is built first, then a Short per chapter
@@ -378,6 +402,97 @@ scripts in one file):**
   enough for `_choose_cut` to listen (`_extra_words(bounds=)`); and a cut's
   onset search that finds nothing quiet stops at the quietest point, never
   back inside the word before (`_edge`, `_refine`).
+
+**His third review of ai-audiobooks (2026-11-27, "maybe one more round"):**
+
+- **The search opener is one screen** (`searchbar` beat): the bar on top
+  typing the question, the recording smaller under it in a bare rounded
+  frame - no address bar or buttons - zoomed onto the content (`focus`).
+  The close asks its question on the same screen.
+- **The camera box can sit top right** where the picture leaves it free:
+  `FACE` items take a third element, `"tr"` (`facecam.cues`, per cue).
+  Never over a page that fills the frame, a list's last tile or a card.
+- **The box fades out with the last word** (`SENTENCE_TAIL` -0.12): any
+  later and its last frames show the next take, where he looks away.
+- **Step circles are drawn at 4x** with a glass fill, gold ring and glow
+  (`Steps._disc`); the 1x ring was jagged.
+- **A list recalled is ticked off, not replaced**: the files grid stays and
+  the PDF card turns green (`grid` `done=`), instead of problem/fix cards.
+- **Whisper can stretch a word back over the pause before it** ("and" from
+  13:03.39 to 13:04.08), and the gap clean-up then leaves that pause's mouth
+  noise in place as part of the word. Read the level trace: a quiet pause
+  with blips inside a "word" is a drop (`DROPS`), not a pin.
+- **A thought said with a pause in it is joined**: "or [0.3 s] something",
+  "or [0.24 s] bigger" - drop the pause; a stray syllable before a line
+  ("my" before "My model") is cut by starting the pin after it.
+- **The real price on screen**: $2.99, what his books sell for.
+
+**His review of the recorded ai-audiobooks cut (2026-11-27), as rules:**
+
+- **The camera box is gone before the next shot** (`facecam.EXIT_BEFORE_NEXT`):
+  seven boxes ran into the next clip. It fades out with the last word, never
+  later than 0.4 s before the next sentence.
+- **His graded camera**: mirrored and graded (`tools/oktai_grade.py`, his
+  look fitted to `facecam-look.cube`); his own export, if he sends one, is
+  cloned to `long-cam` / `short-cam` and the voice stays the original's.
+- **Lists keep one pace from the first item** (`plan.reveal_times`): with
+  more items than captions, the second caption no longer holds item two back.
+- **A mark is read before the cut** (`verdict.READ`, 1.7 s): "7 of 13
+  overstated" landed with no time to read it; and the line after a verdict
+  gets a 1 s gap. No element may appear in the last moment of a shot.
+- **Subtitles off where the screen already says it** (`Shot(subtitle=False)`):
+  the six steps, the `say` beat's big type.
+- **New components, used where the old ones read generic**: `ask` (a
+  detective emoji, the question typed under a lens), `playtime` (five hours
+  as a track and a clock), `shelf` (sealed "1 OF 1" cards turning over as he
+  names them), `drop` (the store badges landing on the books - not the
+  store's own page, which reads as a promo), `chat` (his cartoon avatar
+  asking Claude "fix it pls" - jokes are welcome), `tiles` (square fact
+  tiles), `ratio` (people lit for "half" against "one in ten"), `say` (the
+  line as cinematic type for a dramatic moment). `toolbox.md` lists them.
+- **The opener starts on the search bar** (`openers.Search`, his question
+  typed), then the real search results from the second video (the first
+  removed before filming), with a plain address in the window
+  (`window=("browser", "youtube.com")`), never the long query URL.
+- **The cut-out is a warning when it says so** (`behind` `tone="warning"`):
+  red word, the room pulsing red, his error sound.
+- **Steps are numbered** (`steps` 4th payload item), and every listed item
+  pops (`sfx.pop`, OKTAI's kit maps `drop` to it).
+- **The ruled ground is grey on OktAI** (`Brand.ground_tint`): gold lines
+  read brown.
+- **Rule cards say "LESSON LEARNED"** top left (`lesson.KICKER`).
+- **A spotlight on a picture keeps clear of the subtitles** (`ROOM` 0.84),
+  and each region is held 1-2 s: the line is split at its quiet points into
+  one sentence per region, each with a written pause.
+- **Blogs are shown as they are**: the sites' own "Most popular" pages, ad
+  slots collapsed - not a terminal counting files.
+- **Real pages that read as a promo** (a book's store page) are replaced by
+  drawn scenes; a store's rules page is fine.
+- **No "the link is in the description"** line in the long form.
+- **Audio found by ear and fixed by pin**: a lip click before a line, the
+  tail of a false start, "if you make" said twice, a 0.2 s break inside a
+  phrase (`DROPS`), the last line cut after "subscribe". Look at the level
+  trace around each word before pinning.
+- **His voice at 205 wpm** (`TARGET_WPM`, was 215: "maybe too quick ...
+  5%") and **the bed 2 dB up** (`MUSIC_LUFS` -33).
+
+**The fifth recording (ai-audiobooks, 2026-11-26), both scripts in one take:**
+
+- **A misheard good read can be cut as a stumble.** "Claude turned each one
+  into an hour long book" came back from Whisper as "Cloud joint is one",
+  so the cut kept the broken first read and lost "Claude turned"; the
+  Short said "...AI videos, each one into an hour long book". The report
+  only said `cut out: "Cloud joint is"`. Only `hear_check` on the finished
+  Short caught it; the level trace showed the clean read, and a pin fixed
+  it. Run `hear_check` on every build before it is handed over.
+- **A quiet word in a pause is missed on the raw file, heard in the cut.**
+  "about an hour", "each with", "and I read" were "not said" in the report;
+  the finished cut's transcript, twice, had them. Before changing a caption
+  to "what he said", transcribe that line of the *finished* video.
+- **One take for both scripts, the Short last**: `WINDOW` (0, 1010) and
+  (1010, 1200) from the transcript's "Everyone online" at 16:53.
+- **The take's numbers**: -33.7 LUFS, peaks -12.3 dBTP, the room 18 dB down in
+  0.3 s - the same as before; the chain handles it, the advice stands.
 
 ## Writing for him (2026-11-23)
 

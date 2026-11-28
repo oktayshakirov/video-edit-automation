@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import cv2
 import numpy as np
 import pytest
 from PIL import Image, ImageDraw
@@ -195,6 +196,13 @@ def _gold(img, brand):
     return np.abs(a - np.array(brand.primary)).sum(axis=2) < 60
 
 
+def _opaque_subject(beat):
+    # A fitted cutout need not fill the old fixed centre strip. Check the
+    # opaque subject interior, clear of its moving/antialiased boundary.
+    mask = (beat._person_alpha() > 0.999).astype(np.uint8)
+    return cv2.erode(mask, np.ones((31, 31), np.uint8)).astype(bool)
+
+
 @pytest.mark.parametrize("frame", [LANDSCAPE, VERTICAL], ids=["16x9", "9x16"])
 def test_behind_shows_the_whole_word_before_the_subject_covers_it(frame):
     # The editor's note (2026-11-05): the word has to be read whole at some
@@ -213,7 +221,9 @@ def test_behind_shows_the_whole_word_before_the_subject_covers_it(frame):
     read = _gold(b.draw((r0 + b.ARRIVE + b.READ / 2 - b.start) / b.hold), CRYPTO)
     end = _gold(b.draw(1.0), CRYPTO)
     assert read[rows, centre].sum() > 1000           # in front of the subject
-    assert end[rows, centre].sum() == 0              # behind it
+    subject = _opaque_subject(b)[rows, centre]
+    assert (read[rows, centre] & subject).sum() > 1000
+    assert not (end[rows, centre] & subject).any()    # behind the subject
     cols = np.nonzero(read[rows].any(axis=0))[0]
     assert cols.min() > 0 and cols.max() < W - 1     # the whole word on screen
 
@@ -236,7 +246,9 @@ def test_behind_rise_shows_the_word_then_brings_the_subject_up_in_front(frame):
     read = _gold(b.draw((r0 + b.ARRIVE + b.READ / 2 - b.start) / b.hold), CRYPTO)
     end = _gold(b.draw(1.0), CRYPTO)
     assert read[rows, centre].sum() > 1000                # the whole word, read
-    assert end[rows, centre].sum() == 0                   # the subject in front
+    subject = _opaque_subject(b)[rows, centre]
+    assert (read[rows, centre] & subject).sum() > 1000
+    assert not (end[rows, centre] & subject).any()         # the subject in front
     # Before the rise the subject's place is the filled room, not the subject.
     still = np.asarray(before, np.int16)
     after = np.asarray(b.draw(1.0), np.int16)

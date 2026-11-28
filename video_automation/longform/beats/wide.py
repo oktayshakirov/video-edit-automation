@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 from ...core.draw import cover, ease_out, mark, partial, shadow_text, wrap
@@ -53,11 +54,15 @@ class Grid(Beat):
     EMBLEM = False
     PAD = 30
 
-    def __init__(self, items: list[tuple], title: str = "", **kw):
+    def __init__(self, items: list[tuple], title: str = "", done=(), **kw):
         super().__init__(**kw)
         self.items = [tuple(it) + (None,) if len(it) < 3 else tuple(it)
                       for it in items]
         self.title = title
+        # **`done`**: indices of cards ticked off - green, a check, as a task
+        # done - 0.6 s after the shot opens (2026-11-27, his review: "keep this
+        # screen and just mark the PDF card in green as task done").
+        self.done = set(done or ())
 
     def content(self, out: Image.Image, f: float) -> None:
         d = ImageDraw.Draw(out, "RGBA")
@@ -126,9 +131,22 @@ class Grid(Beat):
             # an unfilled box lets the blur through and the type loses its
             # ground. 0.55 black is enough to seat it without reading as a
             # second, darker frame.
+            k_done = (min(1.0, max(0.0, (self.at(f) - self.start - 0.6) / 0.35))
+                      if i in self.done else 0.0)
+            ring = tuple(int(self.brand.primary[j] * (1 - k_done)
+                             + self.brand.positive[j] * k_done) for j in range(3))
             d.rounded_rectangle([x, y, x + cw, y + ch], radius=14,
-                                fill=(0, 0, 0, int(140 * min(1.0, e))),
-                                outline=self.brand.primary + (a,), width=3)
+                                fill=(0, 0, 0, int(140 * min(1.0, e)))
+                                if not k_done else
+                                tuple(int(v * 0.30 * k_done) for v in self.brand.positive)
+                                + (int(170 * min(1.0, e)),),
+                                outline=ring + (a,), width=3 + int(2 * k_done))
+            if k_done > 0:
+                from ...core.draw import mark as _mark
+                s = 38
+                # In the icon's place: the tick replaces it.
+                _mark(d, x + cw - self.PAD - s - 8, y + (ch - s) // 2, s, True,
+                      self.brand.positive, k_done, 7)
             ty = y + self.PAD
             for ln in lw:
                 d.text((x + self.PAD, ty), ln, font=label_font,
@@ -142,7 +160,7 @@ class Grid(Beat):
                     ty += nh
 
             icon = self.items[i][2]
-            if icon and icon_h:
+            if icon and icon_h and not k_done:
                 from ...core.vertical import emoji_image
                 im = emoji_image(icon, icon_h, getattr(self, "t_now", None))
                 if a < 255:
@@ -238,6 +256,22 @@ class Logos(Beat):
         return all(a.getpixel(p) < 16 for p in ((2, 2), (w - 3, 2), (2, h - 3),
                                                   (w - 3, h - 3)))
 
+    def _aspect(self) -> float:
+        """The tiles' shape: 1.0 when every non-badge picture is near
+        square, else the exchange cards' 16:9."""
+        if not hasattr(self, "_shape"):
+            ratios = []
+            for slug, _, _ in self.items:
+                src = self.resolve(slug)
+                if src is None:
+                    continue
+                im = Image.open(src)
+                if not self._is_badge(im):
+                    ratios.append(im.width / im.height)
+            self._shape = (1.0 if ratios and all(0.8 <= r <= 1.25 for r in ratios)
+                           else 16 / 9)
+        return self._shape
+
     @classmethod
     def resolve(cls, slug: str | Path) -> Path | None:
         """An exchange slug or a path, as a file that exists."""
@@ -282,8 +316,13 @@ class Logos(Beat):
             tw = min(tw, 560)
         # The cards are all near 16:9 and cropping them would cut the wordmark,
         # so the tile takes the card's own shape and the row takes its height.
-        th = int(tw * 9 / 16)
-        label_font = _font(46 if self.portrait else 38)
+        # **Square art keeps its shape** (2026-11-26, the ai-audiobooks draft:
+        # the 16:9 crop cut the titles off five book covers). When every
+        # picture that is not a badge is near square - covers, album art -
+        # the tiles are square too.
+        aspect = self._aspect()
+        th = int(tw / aspect)
+        label_font = _font(36 if self.portrait else 38)   # 46 until 2026-11-27
         head_font = _font(54 if self.portrait else 44)
         # A label wider than its tile wraps onto two lines rather than
         # running into the next one ("3 · THE FIRST SECONDS" in a row of
@@ -332,7 +371,7 @@ class Logos(Beat):
                 1 for kind, _, _ in plan if kind == "row")
             rows = sum(1 for kind, _, _ in plan if kind == "row")
             th = max(60, int((room - fixed) / max(rows, 1)))
-            tw = int(th * 16 / 9)
+            tw = int(th * aspect)
             block, cell = measure(th)
 
         y = max(top0, (fr.h - block) // 2)
@@ -479,8 +518,11 @@ class Steps(Beat):
     R = 46                      # node radius
 
     def __init__(self, steps: list, title: str = "", base: tuple | None = None,
-                 **kw):
+                 numbered: bool = False, **kw):
         super().__init__(**kw)
+        # "#1", "#2" over each node (2026-11-27, his review: "add steps
+        # numbers above the circles #1, #2"), for nodes that carry icons.
+        self.numbered = bool(numbered)
         # Normalise to (text, icon-or-None) so both layouts read one shape.
         self.steps = [(s, None) if isinstance(s, str) else (s[0], s[1])
                       for s in steps]
@@ -502,12 +544,55 @@ class Steps(Beat):
         return isinstance(icon, (str, Path)) and str(icon).lower().endswith(
             (".png", ".jpg", ".jpeg", ".webp"))
 
+    def _disc(self, rr: int) -> Image.Image:
+        """The node's disc: drawn at 4x and scaled down, so its ring is
+        smooth (2026-11-27, his review: "the circles in which the icons are
+        are not very sharp, looks low quality"), a glass fill lighter at the
+        centre, a gold ring and a soft glow of it. Cached per size."""
+        cache = self.__dict__.setdefault("_discs", {})
+        if rr in cache:
+            return cache[rr]
+        from PIL import ImageFilter
+        s = 4
+        pad = int(rr * 0.45)
+        size = (rr + pad) * 2 * s
+        c = size / 2
+        R = rr * s
+        im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        glow = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        ImageDraw.Draw(glow).ellipse([c - R, c - R, c + R, c + R],
+                                     fill=self.brand.primary + (110,))
+        glow = glow.filter(ImageFilter.GaussianBlur(pad * s * 0.45))
+        im.alpha_composite(glow)
+        d = ImageDraw.Draw(im)
+        steps = 24
+        base = np.array(self.brand.bg, np.float32)
+        lit = np.array(self.brand.panel, np.float32) * 1.6
+        for k in range(steps):
+            r = R * (1 - k / steps)
+            col = tuple(int(v) for v in base + (lit - base) * (k / steps) ** 1.5)
+            d.ellipse([c - r, c - r, c + r, c + r], fill=col + (255,))
+        d.ellipse([c - R, c - R, c + R, c + R], outline=self.brand.primary + (255,),
+                  width=int(3.2 * s))
+        im = im.resize((size // s, size // s), Image.LANCZOS)
+        cache[rr] = im
+        return im
+
     def _node(self, out: Image.Image, d: ImageDraw.ImageDraw, cx: int, cy: int,
               rr: int, i: int, alpha: int, num_font) -> None:
         """The numbered — or iconned — disc on the track."""
-        d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr],
-                  fill=self.brand.bg + (255,),
-                  outline=self.brand.primary + (alpha,), width=4)
+        # 16:9 only: in 9:16 the rows sit too close for a number between
+        # them (the first Short squeezed "#2" into the track), and the track
+        # running down already reads as an order.
+        if self.numbered and not self.portrait:
+            nf = _font(34)
+            d.text((cx, cy - rr - 14), f"#{i + 1}", font=nf, anchor="md",
+                   fill=self.brand.primary + (alpha,))
+        disc = self._disc(rr)
+        if alpha < 255:
+            disc = disc.copy()
+            disc.putalpha(disc.getchannel("A").point(lambda v: v * alpha // 255))
+        out.paste(disc, (cx - disc.width // 2, cy - disc.height // 2), disc)
         icon = self.steps[i][1]
         if icon and self._is_file(icon):
             im = self._logo(str(icon), int(rr * 1.5))
@@ -519,7 +604,7 @@ class Steps(Beat):
             return
         if icon:
             from ...core.vertical import emoji_image
-            im = emoji_image(icon, int(rr * 1.15), getattr(self, "t_now", None))
+            im = emoji_image(icon, int(rr * 1.05), getattr(self, "t_now", None))
             if alpha < 255:
                 # Never mutate the cached glyph — fade a copy's alpha instead.
                 im = im.copy()
@@ -601,7 +686,8 @@ class Steps(Beat):
         lw = int(slot - 46)
         wrapped = [wrap(d, s, label_font, lw) for s, _ in self.steps]
         logos = any(self._is_file(ic) for _, ic in self.steps)
-        rr = int(self.R * 1.35) if logos else self.R
+        icons = any(ic for _, ic in self.steps)
+        rr = int(self.R * 1.35) if (logos or icons) else self.R
 
         base_h = 120 if self.base else 0
         block = rr * 2 + 40 + max(len(w) for w in wrapped) * 48 + (

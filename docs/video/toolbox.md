@@ -32,6 +32,24 @@ and face, first person, "show the real thing").
 | Bars with a quote and a note beside it | `beats/scale.Bars` `(label, note)` | quotes with sources | a study's arms | Shorts' hooks |
 | Voice / waveform comparison, with a `footnote` | `beats/voice.py` | | sound samples A/B | AI voice vs his |
 | Wall of real beats, phones of real Shorts | `beats/wall.py`, `beats/phones.py` | past explainers | past sessions | "what I made" |
+| A square product shown whole (`book`): cover on a slight turn with spine, glow and reflection, title, note, fact chips - never a cropped cover in a player | `beats/book.Book` | a crypto book, an app icon | the audiobook, an album | each audiobook |
+| Many small cards flowing into one cover (`distill`): a body of writing becoming a product | `beats/book.Distill` | articles into the book | articles into the book | blogs into books |
+| Two versions of a line, what differs marked red/green (`diff`) | `beats/book.Diff` | a scam URL against the real one, a misquote | a myth's wording against the study's | a subtitle mismatch, a mispronounced word |
+| Square art keeps its shape in `logos` (covers, album art: square tiles) | `beats/wide.Logos._aspect` | | album covers | book covers |
+| A question asked: a big animated emoji, the question typed under a magnifying lens (`ask`) | `beats/story.Ask` | "who really controls Bitcoin?" | "can it be cured?" | "is there an honest way?" |
+| How long something plays: segments by real length, covers over them, a playhead and a clock (`playtime`) | `beats/story.Playtime` | | a session's tracks | five books, 4:56:10 |
+| Sealed "1 OF 1" cards turning over one by one (`shelf`) | `beats/story.Shelf` | | | each book its own |
+| Badges dropping onto products with a thud (`drop`) | `beats/story.Drop` | exchanges onto a coin | | stores onto the books |
+| A messenger chat with avatars, typing dots and emoji (`chat`) - jokes allowed | `beats/story.Chat` | | | "fix it pls" |
+| Square fact tiles: emoji, big value, label (`tiles`) | `beats/story.Tiles` | three numbers | three facts | the shape copied, the share kept |
+| People lit for a share: "half" against "one in ten" (`ratio`) | `beats/story.Ratio` | a share of holders | a share of patients | a claim checked |
+| The line as big cinematic type, one word gold, no subtitle under it (`say`, `Shot(subtitle=False)`) | `beats/story.Say` | the verdict line | | the dramatic number |
+| Warning tone on a cut-out: red word, red room, error sound (`behind` `tone="warning"`) | `beats/behind.py` | a scam's promise | | "COPIED" |
+| Steps numbered "#1"-"#4" (`steps` 4th payload item) | `beats/wide.Steps` | | | the shortcut |
+| Every item of a list on screen at once (`Shot(together=True)`) | `longform/plan.reveal_times` | a recalled list | | the files, again |
+| A search bar on top typing the question, its results recording under it, no browser chrome (`searchbar`) | `beats/story.Searchbar` | a search opener | a search opener | the opener and the close |
+| A card ticked off as done, green (`grid` `done=[i]`) | `beats/wide.Grid` | | | the PDF, done |
+| The camera box per line, top right (`FACE` item `"tr"`) | `core/facecam.cues` | | | where the picture leaves the corner free |
 | REC dot over a shot | `Shot(rec=True)`, `core/rec.py` | | | his script page |
 | Closing card after the TV-off: a line + arrow to the description | `render_long(coda=(line, small))`, `overlay.Coda` | the free guide / app | the free audiobook sample | the free prompt |
 

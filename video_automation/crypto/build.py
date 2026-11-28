@@ -186,6 +186,10 @@ def _short_factory(shot: Shot, frame: Frame, brand: Brand = CRYPTO):
                         "spotlight", "blindsign", "spectrum",
                         "shares", "sweep", "mnemonic", "stake",
                         "behind", "pile", "lookalike", "audiogram",
+                        # 2026-11-26, laid out for 9:16 from the start.
+                        "book", "distill", "diff",
+                        "ask", "playtime", "shelf", "drop", "chat", "tiles",
+                        "ratio", "say", "lesson", "searchbar",
                         "airgap", "relay", "breach", "diary", "reserve", "ponzi", "peers",
                         "honeypot", "tiers", "lesson", "wall"):
         # **`dial` joined this set 2026-09-13, and it is the first beat that

@@ -165,6 +165,18 @@ class ChapterCard(Beat):
             y += line_h
         if caret is not None and typewriter.caret_on(times, t):
             self.caret(d, caret, size)
+        # **A headline's note** (2026-11-27, his review: "add a small
+        # disclaimer"): the label, small and muted under the line, once the
+        # line is typed.
+        if self.style == "headline" and self.label and times:
+            k = min(1.0, max(0.0, (t - times[-1] - 0.15) / 0.4))
+            if k > 0:
+                nf = _font(int(size * (0.34 if self.portrait else 0.26)))
+                for j, ln in enumerate(wrap(d, self.label, nf, w * 0.8)):
+                    tw = d.textlength(ln, font=nf)
+                    d.text(((self.frame.w - tw) / 2,
+                            y + 18 + j * nf.size * 1.3 + 12 * (1 - k)), ln, font=nf,
+                           fill=tuple(int(c * 0.72 * k) for c in self.brand.ink))
 
     def caret(self, d: ImageDraw.ImageDraw, at: tuple[float, float],
               size: int) -> None:

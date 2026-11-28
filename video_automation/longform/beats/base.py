@@ -264,7 +264,8 @@ class Beat:
         fr = self.frame
         if self.ground == "grid" and self.back is None:
             return Image.fromarray(grid_ground(fr.w, fr.h, self.at(f),
-                                               self.brand.primary))
+                                               self.brand.ground_tint
+                                               or self.brand.primary))
         if self.back is not None:
             # Opposed to nothing in particular, just slow — the type is the
             # subject here and a backdrop that pulls the eye is a bug.

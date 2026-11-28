@@ -219,6 +219,11 @@ def reveal_times(shot: Shot, starts: list[float], count: int) -> None:
     and this needs no tuning — the rule the shorts' checklist established.
     """
     if shot.reveals is None:
+        if getattr(shot, "together", False) and starts:
+            # Already in place on the first frame - no rise (2026-11-27: the
+            # files screen "jumps twice", it should stay static).
+            shot.reveals = [starts[0] - 1.0] * count
+            return
         if count <= len(starts):
             shot.reveals = starts[:count]
             return
@@ -227,11 +232,14 @@ def reveal_times(shot: Shot, starts: list[float], count: int) -> None:
         # then all three at once - either list them one by one or show all
         # at once; this happens often in our animations"). They follow the
         # last caption at a steady step, done well before the shot ends.
-        extra = count - len(starts)
-        base = starts[-1]
-        end = shot.start + shot.hold - 0.6 if shot.hold else base + 2.0
-        step = max(0.25, min(0.55, (end - base) / (extra + 1)))
-        shot.reveals = starts + [base + step * (k + 1) for k in range(extra)]
+        # **One pace from the first item** (2026-11-27, his review: "the
+        # first one waits and then the listing starts ... show them in the
+        # same pace, so the first showing should start the animation"). The
+        # second caption used to hold item two back while item one sat alone.
+        first = starts[0]
+        end = shot.start + shot.hold - 0.6 if shot.hold else starts[-1] + 2.0
+        step = max(0.22, min(0.50, (end - first) / count))
+        shot.reveals = [first + step * k for k in range(count)]
 
 
 SPEAK_LAST = 0.95       # room left for the final item to actually be read

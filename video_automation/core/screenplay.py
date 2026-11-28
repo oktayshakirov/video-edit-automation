@@ -70,6 +70,12 @@ CONSENT = ("#onetrust-consent-sdk", "#CybotCookiebotDialog", ".fc-consent-root",
            ".fc-monetization-dialog-container", "#usercentrics-root", "#didomi-host",
            ".cc-window", "#cookie-law-info-bar")
 
+# **Hidden by style only, never removed** (2026-11-26): Osano
+# (authorsrepublic.com) puts its banner back the moment it is removed, so
+# the removal script and the banner fought forever and the page's load event
+# never came - both builds stopped on it. A style tag hides it for good.
+CONSENT_CSS = (".osano-cm-window", ".osano-cm-widget")
+
 # **Removed, never clicked** (2026-11-21): Google's consent dialog on our own
 # sites sets its own inline `!important` display and locks the page's scroll,
 # so a style tag alone left it over the video grid. A script in every page
@@ -486,7 +492,7 @@ async def _play(take, work: Path, say, seed: int):
         else:
             if getattr(take, "cookies", None):
                 await ctx.add_cookies(take.cookies)
-            await page.goto(take.url, wait_until="load", timeout=60000)
+            await _open(page, take.url)
             await _decline(page)
             try:
                 await page.wait_for_load_state("networkidle", timeout=8000)
@@ -581,6 +587,24 @@ ADS = ("ins.adsbygoogle", "div:has(> ins.adsbygoogle)", ".ad-slot",
        "[data-ad-slot]", "iframe[id^='aswift']", "div[id^='google_ads']")
 
 
+async def _open(page, url: str):
+    """Load a page for a take, without one slow load failing the build.
+
+    **Why (2026-11-26, the ai-audiobooks build):** authorsrepublic.com's
+    "load" never came within 60 s once - a passing stall; a minute later it
+    loaded in 0.6 s - and both builds stopped on it. Now a second try, and
+    then the page as it is once its HTML is in (domcontentloaded): the take
+    still waits for the network to settle after."""
+    for attempt in range(2):
+        try:
+            await page.goto(url, wait_until="load", timeout=45000)
+            return
+        except Exception as e:                  # noqa: BLE001 - playwright's Timeout
+            print(f"  ! {url}: no load event ({type(e).__name__}), "
+                  f"{'retrying' if attempt == 0 else 'taking it as loaded'}")
+    await page.goto(url, wait_until="domcontentloaded", timeout=60000)
+
+
 async def _decline(page):
     """A consent *page* in place of the one asked for - YouTube from the EU
     redirects to consent.youtube.com - answered "Reject all", before the
@@ -599,7 +623,7 @@ async def _decline(page):
 
 
 async def _hide(page, hide):
-    css = ", ".join(list(CONSENT) + list(ADS) + list(hide))
+    css = ", ".join(list(CONSENT) + list(CONSENT_CSS) + list(ADS) + list(hide))
     await page.add_style_tag(content=f"{css} {{ display: none !important; }}")
 
 
@@ -656,7 +680,7 @@ async def _type(page, log: _Log, text: str, cps: float, rnd, term=False):
 async def _step(page, s: dict, log: _Log, rnd, take):
     do = s["do"]
     if do == "goto":
-        await page.goto(s["url"], wait_until="load", timeout=60000)
+        await _open(page, s["url"])
         await _hide(page, getattr(take, "hide", []))
     elif do == "wait":
         await page.wait_for_timeout(s["secs"] * 1000)

@@ -614,7 +614,7 @@ FILE_SFX = {
 # **Not `whoosh`**: every existing whoosh cue is timed as its start, and
 # anchoring it would shift every transition in every video.
 ANCHOR = {"tension": RISER_DUR, "riser_soft": RISER_DUR,
-          "drop": CARD_DROP_ANCHOR}
+          "drop": CARD_DROP_ANCHOR, "thud": CARD_DROP_ANCHOR}
 
 _FILE_CACHE: dict = {}
 
@@ -777,6 +777,7 @@ def count(sr: int = SR, dur: float = 0.05) -> np.ndarray:
 
 
 LEVELS.update({"sweep": 0.30, "drop": 0.62, "count": 0.20})
+LEVELS.update({"pop": 0.60, "thud": 0.80})
 
 def key(sr: int = SR, dur: float = 0.055, variant: int = 0) -> np.ndarray:
     """One digital keystroke, for a title typing itself out (`typewriter`).
@@ -805,9 +806,27 @@ def key(sr: int = SR, dur: float = 0.055, variant: int = 0) -> np.ndarray:
     return out / (np.max(np.abs(out)) + 1e-9)
 
 
+def pop(sr: int = SR, dur: float = 0.16) -> np.ndarray:
+    """An item landing in a list: a bright bubble pop - a fast falling chirp
+    over a tiny click.
+
+    **Why (2026-11-27, the OktAI editor at 0:05: "when you list each point add
+    sfx").** The list cue was there already - `drop`, a low whoosh-and-thud -
+    and under his voice and the bed it was not heard. A pop sits in the
+    1-2 kHz band the voice leaves room in, and reads as "next" rather than as
+    a thing set down. OKTAI's kit maps `drop` onto it."""
+    n = int(sr * dur)
+    t = np.arange(n) / sr
+    f = 430.0 + 950.0 * np.exp(-t / 0.018)
+    body = np.sin(2 * np.pi * np.cumsum(f) / sr) * _env(n, sr, 0.001, 0.05)
+    out = body + 0.22 * _noise_transient(n, sr, 0.0015)
+    return (out / (np.max(np.abs(out)) + 1e-9)).astype(np.float32)
+
+
 from . import samples as _samples
 
 _MAKERS_EXTRA = {"sweep": sweep, "drop": drop, "count": count,
+                 "pop": pop, "thud": card_drop,
                  **{f"key{i}": (lambda sr, i=i: key(sr, variant=i))
                     for i in range(4)},
                  **_samples.MAKERS}
@@ -836,6 +855,8 @@ LEVELS.update({"sample_ringing": 0.45, "sample_hissing": 0.60,
 # and the whole kit is pulled down by `KIT_GAIN`.
 KITS = {
     "crypto": {},                       # the shipped sound, unchanged
+    # A list item is a pop on OktAI, heard over his voice (`pop`).
+    "oktai": {"drop": "pop"},
     "tinnitus": {
         "impact": "loop_close",
         # **No high tension riser for this audience.** A sustained, rising
@@ -855,7 +876,7 @@ KITS = {
 }
 
 # The whole kit's level against the shipped default, per site.
-KIT_GAIN = {"crypto": 1.0, "tinnitus": 0.72}
+KIT_GAIN = {"crypto": 1.0, "oktai": 1.0, "tinnitus": 0.72}
 
 # **The opening hook is exempt from the kit, on every channel.** The first
 # version of this softened the hook too - the slam became a swell, the glitch

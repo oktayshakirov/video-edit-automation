@@ -279,8 +279,11 @@ def _render_long(sections: list[Section], out: Path, workdir: Path,
     # underneath restates what is being read at that moment in a worse place.
     caps: dict[int, float] = {}
     drawn: set[int] = set()
+    quiet: set[int] = set()
     for sh, group in zip(shots, groups):
         for si in group:
+            if not getattr(sh, "subtitle", True):
+                quiet.update(range(first_cap[si], first_cap[si] + len(sentences[si])))
             end = spans[si][1] - (gaps[si] if si < len(sentences) - 1 else 0.0)
             for k in range(len(sentences[si])):
                 caps[first_cap[si] + k] = end
@@ -289,6 +292,9 @@ def _render_long(sections: list[Section], out: Path, workdir: Path,
 
     pngs = []
     for i, c in enumerate(captions):
+        if subtitles and i in quiet:
+            pngs.append(None)
+            continue
         if subtitles:
             # Subtitles run under everything, drawn beats included: the line
             # sits low, under where a beat's type ends.
@@ -862,11 +868,47 @@ def _cues(shots, total: float) -> list[tuple[float, str]]:
             # a fix; a rising pip per counted unit (`beats.lesson`; the
             # editor, 2026-11-23: "try a different layout and some sfx").
             pass                     # in `extra_cues`, below
-        elif sh.graphic in ("steps", "logos"):
+        elif sh.graphic == "chat":
+            from .beats.story import Chat
+            cues += [(t, "drop") for t in
+                     Chat.times(sh.reveals, sh.start, sh.hold, len(sh.payload[0]))]
+        elif sh.graphic in ("steps", "logos", "tiles", "ratio", "grid"):
             # A tile or a step set down (the editor, 2026-11-23: "when we
             # drop each step, add sfx which fits the reveal").
             for t in (sh.reveals or [])[:8]:
                 cues.append((t, "drop"))
+        elif sh.graphic == "shelf":
+            # The sealed cards set down, then a soft whoosh per card turning.
+            from .beats.story import Shelf
+            rv = sh.reveals or [sh.start]
+            cues.append((rv[0], "drop"))
+            r1 = rv[1] if len(rv) > 1 else sh.start + sh.hold * 0.4
+            n = len(sh.payload[0])
+            step = max(0.25, min(0.55, (sh.start + sh.hold - 0.9 - r1 - Shelf.FLIP)
+                                 / max(1, n - 1)))
+            cues += [(r1 + step * i + Shelf.FLIP / 2, "pan") for i in range(n)]
+        elif sh.graphic == "drop":
+            # Each badge landing on the shelf: a thud.
+            from .beats.story import Drop
+            cues += [(t + Drop.FALL, "thud") for t in (sh.reveals or [])]
+        elif sh.graphic == "distill":
+            # A soft whoosh as each group's cards meet and its cover forms.
+            cues += [(t + 0.7, "pan") for t in (sh.reveals or [])[1:]]
+        elif sh.graphic == "behind" and len(sh.payload) > 6 \
+                and sh.payload[6] == "warning":
+            # The warning: his error sound as the red word lands.
+            from .beats.behind import Behind
+            r0 = (sh.reveals or [sh.start])[0]
+            cues.append((r0 + Behind.ARRIVE, "verdict_wrong"))
+        elif sh.graphic == "searchbar":
+            # A key click per typed character, as the `Search` opener.
+            from .beats.story import Searchbar
+            from .openers import Search
+            q = Search.as_question(sh.payload[0])
+            cues += typewriter.cues(q, [sh.start + x for x in
+                                        typewriter.schedule(q, Searchbar.TYPE_AT)])
+        elif sh.graphic == "ask":
+            cues.append(((sh.reveals or [sh.start])[0], "pop"))
         elif sh.graphic in ("checklist", "compare", "stat", "quote",
                             "callout", "replicate", "pool"):
             for t in (sh.reveals or [])[:8]:
@@ -877,7 +919,8 @@ def _cues(shots, total: float) -> list[tuple[float, str]]:
             # The editor's mark on a whole shot, with its sound on the first
             # stroke (`core.verdict`; 2026-11-23, "use good sfx").
             kind = sh.verdict if isinstance(sh.verdict, str) else sh.verdict[0]
-            cues.append((sh.start + sh.verdict_at * sh.hold,
+            from ..core.verdict import landing
+            cues.append((sh.start + landing(sh.verdict_at, sh.hold) * sh.hold,
                          "verdict_wrong" if kind == "wrong" else "verdict_right"))
         if sh.graphic in ("checklist", "logos") and sh.marks:
             # The verdict is the item's **last** element whatever the beat: a

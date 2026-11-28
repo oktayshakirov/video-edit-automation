@@ -357,7 +357,14 @@ def test_the_camera_box_leaves_with_its_sentence(tmp_path):
     assert long[0][1] > 5.0
     short = cues(srt, on=[("And this one is me", 6.0)], hook=None, last=None,
                  sentences=[(1.0, 2.0), (2.4, 9.0)])
-    assert short == [(1.0, 2.25)]
+    assert len(short) == 1
+    start, end, corner = short[0]
+    assert start == 1.0 and 1.5 <= end < 2.0
+    assert end <= 2.4 - 0.4                 # clear before the next sentence
+    assert corner is None
+    top_right = cues(srt, on=[("And this one is me", 6.0, "tr")],
+                     hook=None, last=None, sentences=[(1.0, 2.0), (2.4, 9.0)])
+    assert top_right == [(start, end, "tr")]
 
 
 def test_a_pin_names_a_sentence_and_its_seconds(tmp_path):
