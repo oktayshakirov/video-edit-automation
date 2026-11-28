@@ -92,6 +92,7 @@ the DistroKid title in the ledger and the site's in the description.
 | Colors of Calm | Rose Haze (pink noise; rendered from the album spec at 61 minutes) | `pink-noise-box-breathing` (1 hour) | 2026-11-21 |
 | White Noise Therapy | Ethereal Resonance (fetched from DistroKid as `EtherealResonance.mp3`) | `white-noise-sigh-breathing` (1 hour) | 2026-11-22 |
 | Colors of Calm | Green Meadow (green noise; rendered from the album spec at 61 minutes) | `green-noise-46-breathing` (1 hour) | 2026-11-25 |
+| Nature Inspired Sound Therapy (Earth's Lullaby) | River (track 2) | `river-sounds-55-breathing` (1 hour + Short, 5-5 breathing) | 2026-11-28 |
 
 **Not album tracks** (no row above takes them off the list):
 `478-breathing-white-noise` is generated white noise (`soundbed.Bed`);
@@ -114,7 +115,7 @@ that session's docstring** - that is how Rain was found to be used.
 | Background Blur | `/zen/evening-sounds` | Crackle Lo-fi, Cozy Lo-fi Shelter, Hearthside Hours, Deep Resonance |
 | Morning Ritual Ambiance | `/zen/morning-sounds` | Peaceful Start, Refreshing Shower, Hair Dryer Breeze, The Breakfast Flame, Laundry Background, Drying Serenity - **whole album unused** |
 | Water Sound Therapy | `/zen/water-sounds` | Zen Flow, Harmonious Waves, Serenity Stream, Dreamy Lagoon, Mystic Brook |
-| Nature Inspired Sound Therapy | `/zen/nature-sounds` | Waterfall, River, Crickets, Crickets2 |
+| Nature Inspired Sound Therapy | `/zen/nature-sounds` | Waterfall, Crickets, Crickets2 |
 | Notched Sound Therapy | `/zen/notched-sounds` | Tranquilify 5000 Hz, Harmonics 6000 Hz, Resonance 7000 Hz, Harmonics 8000 Hz, Tranquilify 9000 Hz - **whole album unused** |
 | Colors of Calm | `/zen/noise-colors` | Silver Veil, Grey Balance, Deep Brown, Velvet Night. Released 2026-11. Generated, not recorded, so **render the track at the session's length, do not fetch or tile it** (below). Its spec's docstring has every track's measured bands |
 
