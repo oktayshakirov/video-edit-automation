@@ -1425,3 +1425,7 @@ centred at 0.70 ran across its player strip.
 own caption text starts right of the mark. `caption_line` keeps every
 caption of a Short with a window at least 140px below the window's bottom
 (`tests/test_window.py`). Long-form windows are unchanged.
+
+### Reading clearance for a Search opener (2026-11-29, lost-wallet)
+
+Preview the longest typed query over the opening image. When the subject fills the middle, move the search bar into the empty lower band with `centre_y=`. Check the last frame of the hold as well as the first typed word.

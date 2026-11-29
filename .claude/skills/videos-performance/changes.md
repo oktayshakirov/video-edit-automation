@@ -9,6 +9,10 @@ as different cohorts.
 
 Keep an entry to what changed for the viewer and where the rule lives.
 
+## 2026-11-29 - Lost-wallet review cut
+
+- The long cut animates Monday’s ledger entry and the hardware signature on opaque surfaces. The Short moves the search bar below the backup card. The long cover uses a railway lost-property tag. See `design.md`, `shorts.md` and `thumbnails.md`.
+
 ## 2026-11-25 - E24's second pair: Shorts' beats on the ruled ground, the `ponzi` beat, the line-up cover
 
 - **Short beats asking for `ground="grid"` now draw on it.** Every crypto
