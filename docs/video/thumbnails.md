@@ -1283,3 +1283,7 @@ first covers put "MISTAKE 1" at y 120 and lost it on the grid.
 - **Get it right before scheduling:** TikTok refuses edits to a scheduled
   post ("Scheduled posts cannot be edited"), so a wrong cover means deleting
   the post and scheduling it again.
+
+### A prop from the story (2026-11-29, lost-wallet)
+
+When the recent covers already show devices beside stacked headlines, try an object from the opening scene. On lost-wallet the headline is printed on a railway lost-property tag attached to the device. Compare at 320 px alongside the channel’s recent covers.

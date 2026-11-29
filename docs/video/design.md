@@ -234,3 +234,7 @@ Bloom thresholds at full resolution, then adds its blurred mip levels back:
 the first version blurred first and thin white type averaged into its black
 ground, so nothing glowed. ~20-40ms a frame per effect on a CPU renderer,
 far less on the Mac's GPU. A shot without `shader` never makes a GL context.
+
+### Text over a screen (2026-11-29, lost-wallet)
+
+When a diagram or capture already contains type, reserve a dedicated opaque area for a spoken keyword or darken the background beneath the entire word. Inspect the actual reveal frame at phone size. For an abstract transaction, show the specific payment and animate the state change on the corresponding phrase.
