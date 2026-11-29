@@ -122,3 +122,4 @@ each line names its evidence. **Read this before step 1 of a build.**
 | 2026-11-25 | tinnitus short | `green-noise-46-breathing-short` | no evidence | drawn 0/1, stock 0/1; -; opener -; cover -; voice - | - | too early | - |
 | 2026-11-26 | crypto long | `bitcoin-ponzi` | Austin Talks Money 'Bitcoin: Scam, Ponzi, or Something Bigger?' 4.0x (... | drawn 20/26, stock 7/26; post, grid, behind, stat, ponzi, peers, checklist; opener Search; cover vector; voice mia | - | too early | - |
 | 2026-11-26 | crypto short | `bitcoin-ponzi` | Austin Talks Money 'Bitcoin: Scam, Ponzi, or Something Bigger?' 4.0x (... | drawn 5/7, stock 2/7; ponzi; opener Split; cover vector; voice mia | - | too early | - |
+| 2026-11-29 | oktai short | `ai-audiobooks-six-steps` | The approved audiobook long form, condensed in the exact sequence requ... | drawn 22/24, stock 2/24; logos, ask, tiles, lesson, reel, book, steps, spotlight; opener -; cover text; voice - | - | too early | - |
