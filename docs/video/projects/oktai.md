@@ -249,8 +249,10 @@ distance and gain as the take - his were another room, 3 dB boomier.
 
 ## Shorts from the long form (2026-11-23)
 
-He reads one script; the long form is built first, then a Short per chapter
-is cut from it - "use some of the content for Shorts, like the other
+He reads one script; the long form is approved first, then its strongest
+material is grouped into fewer Shorts, two or three chapters per Short
+(2026-11-27). Each ends with one clear takeaway. The original chapter-per-Short
+example below remains reproducible - "use some of the content for Shorts, like the other
 projects". `oktai.from_long(SECTIONS, keys, extra)` picks lines by their
 opening words with their pictures and pauses; `build_short(..., window=None,
 tag=chapter)` finds every line in the same take, so nothing new is recorded.
@@ -265,6 +267,29 @@ picture over needs its own first picture. The worked example is
 
 **Not yet per brand:** captions and beat type are still the engine's global
 Futura / Avenir. Poppins in the drawn beats is a follow-up.
+
+**Every grouped Short establishes its subject first** (2026-11-28, the
+editor on the audiobook cuts: "they go straight to the point so we dont know
+its about making books with ai without copying"). Start each standalone cut
+with a brief recorded line naming the AI audiobook project and its no-copying
+premise, then move into the chapter lesson. The audiobook companions use
+"I made five audiobooks with AI, and none of them is a copy" from the existing
+take, over the actual book covers. A viewer should understand the subject
+without seeing the long form or another Short first.
+
+**Audiobook companion recut, 2026-11-29:** the editor replaced the three
+separate chapter-group Shorts with one six-step overview. Follow the specific
+cut list in `projects/oktai-short/ai-audiobooks-six-steps.py`: original no-copying
+intro, detective, five books in two months, six-step promise, each spoken step
+and selected examples, then the AI-versus-human judgment close. The follow-up review shortened the facts section: keep through "Seven were
+wrong", remove "or bigger than the truth" and the example, then cut directly
+to the sources-file workflow. Start the cover and "7 of 13 overstated" verdict
+on the thirteen-claims line. Reuse existing CAM takes only where empty space
+allows it; this cut uses the detective setup and closing takeaway. The final subtitle pass keeps bottom captions on footage and facecam asides, below the camera boxes. On the next review, the editor removed them from covers, platform icons, counts, lists and other text-led graphics because they competed with the screen; the full SRT remains available for CC. For this Short, pin "Seven were wrong" through source 587.53 and omit the inherited 587.33-587.56 drop so the word finishes before the next line. Use the original long-form
+pictures in portrait layouts. The shaky "That became" is not used; a book name
+must not bring that lead-in back when selecting recorded lines. This overview
+intentionally exceeds the default 30-50 second Short target to keep the exact
+sequence the editor selected.
 
 ## Recording
 

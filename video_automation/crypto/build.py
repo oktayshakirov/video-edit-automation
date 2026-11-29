@@ -503,6 +503,8 @@ def _render_crypto_short(sentences: list, shots: list[Shot], out: Path,
                         mark: "Image.Image | None" = None,
                         roam: bool = False,
                         karaoke: bool = True,
+                        # A caller may burn its own subtitles after facecam.
+                        burn_captions: bool = True,
                         # The drone channel's trial box-karaoke style, ported
                         # here so a future short can opt in — see
                         # `core.vertical.render_caption_karaoke`'s `box=`/
@@ -833,7 +835,7 @@ def _render_crypto_short(sentences: list, shots: list[Shot], out: Path,
             # the viewer gets the same words twice in two places and neither
             # one is where the eye should be. The voice still speaks them and
             # the caption timings still drive `reveals`; only the burn goes.
-            if sh.graphic or not c.text.strip():
+            if not burn_captions or sh.graphic or not c.text.strip():
                 pngs.append(None)
                 continue
             p = workdir / f"cap{len(pngs):02d}.png"
