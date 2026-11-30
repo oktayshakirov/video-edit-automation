@@ -94,3 +94,9 @@ Tell it your system, your main apps, and the work you do.
 Make it scan first, explain what it finds, protect your important files, and wait for your OK before it changes anything.
 Then, when your storage gets full again, you find the real problem. No more guessing what to delete.
 [CAM] If this helped, subscribe for more simple ways to build with AI. See you in the next one.
+
+// Meme moments (projects/oktai.md, "Memes"): his own reaction takes, cut in
+// on the line with a punch-in, a caption and a synthesized sfx.
+react: A few weeks later, the warning is back. | Deadpan stare into the lens, no blink (punch-in, impact, caption "Miss me?")
+react: And the biggest folder is not always the one to delete. | Two takes: shake your head with a hand up, then nod and point at the lens (yes/no two-panel: "Delete the biggest folder" / "Ask what it is first")
+react: But it grows back with every build. | Turn slowly to the lens and raise one eyebrow (look-at-camera beat, a hold, no music)

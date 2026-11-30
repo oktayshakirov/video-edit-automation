@@ -114,14 +114,23 @@ def part(path: Path, kind: str):
              if " ".join(norm(x)) not in found]
     return {"kind": kind, "title": title, "lines": lines, "extra": extra,
             "chapters": chapters, "marks": marks, "new": new,
+            "reacts": _reacts(getattr(mod, "REACTIONS", ())),
             "words": sum(len(norm(x)) for x in lines)}
+
+
+def _reacts(items) -> list[tuple[str, str]]:
+    """`REACTIONS`: the meme moments he acts on camera after the read
+    (`projects/oktai.md`, "Memes"), as (the script line it lands on, what he
+    does)."""
+    return [(a.strip(), b.strip()) for a, b in items]
 
 
 def from_text(path: Path) -> list[dict]:
     """A plain script file: `title: ...` starts a video (`kind: long` or
     `kind: short` on the next line, long by default), `# Chapter` starts a
-    chapter, one spoken line per row, `[CAM] ` marks a camera line. Blank
-    rows and `//` comments are skipped."""
+    chapter, one spoken line per row, `[CAM] ` marks a camera line,
+    `react: <line it lands on> | <what he does>` adds a reaction take.
+    Blank rows and `//` comments are skipped."""
     parts: list[dict] = []
     for row in path.read_text().splitlines():
         row = row.strip()
@@ -130,12 +139,15 @@ def from_text(path: Path) -> list[dict]:
         if row.lower().startswith("title:"):
             parts.append({"kind": "long", "title": row[6:].strip(), "lines": [],
                           "extra": [], "chapters": {}, "marks": set(),
-                          "new": set(), "words": 0})
+                          "new": set(), "words": 0, "reacts": []})
             continue
         if not parts:
             raise SystemExit(f"{path}: start with a 'title:' row")
         p = parts[-1]
-        if row.lower().startswith("kind:"):
+        if row.lower().startswith("react:"):
+            line, _, act = row[6:].partition("|")
+            p["reacts"].append((line.strip(), act.strip()))
+        elif row.lower().startswith("kind:"):
             p["kind"] = row[5:].strip()
         elif row.startswith("#"):
             p["chapters"][len(p["lines"])] = row.lstrip("#").strip()
@@ -178,7 +190,27 @@ def textream(parts: list[dict]) -> str:
             page.append(("[CAM] " if i in p["marks"] else "") + line)
         if page:
             pages.append("\n".join(page))
+    reacts = [r for p in parts for r in p.get("reacts", ())]
+    if reacts:
+        # Spoken "Reaction one" before each take: word tracking steps on it,
+        # and the build finds the take by those words in the transcript.
+        page = ["[Reaction takes - after the read, same place. Say the "
+                "number, then act it on camera for 2-3 seconds, eyes in the "
+                "lens. Two tries each is fine.]"]
+        for k, (line, act) in enumerate(reacts):
+            page.append(f"Reaction {_WORDS[k]}. [{act} - for: \"{line}\"]")
+        pages.append("\n".join(page))
     return json.dumps(pages, ensure_ascii=False)
+
+
+_WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight",
+          "nine", "ten"]
+
+
+def _react_rows(parts: list[dict]) -> list[str]:
+    return [f"Reaction {_WORDS[k]}: {act} (lands on: \"{line}\")"
+            for k, (line, act) in enumerate(
+                r for p in parts for r in p.get("reacts", ()))]
 
 
 def _minutes(words: int) -> str:
@@ -210,6 +242,10 @@ def text(name: str, parts: list[dict]) -> str:
             tag = "[NEW] " if i in p.get("new", ()) else ""
             out.append(f"{i + 1:>3}. {tag}{cam}{line}")
         out.append("")
+    rows = _react_rows(parts)
+    if rows:
+        out += ["=== REACTION TAKES (after the read: say the number, then act "
+                "it 2-3 s into the lens) ===", ""] + rows + [""]
     return "\n".join(out) + "\n"
 
 
@@ -358,6 +394,14 @@ def page(name: str, parts: list[dict]) -> str:
                 " new" if i in p.get("new", ()) else "")
             body.append(f"<div class='{cls}'><span class='n'>{i + 1}</span>"
                         f"<span class='t'>{html.escape(line)}</span></div>")
+    rows = _react_rows(parts)
+    if rows:
+        body.append("<h2>Reaction takes</h2><div class='meta'>After the read, "
+                    "same place: say the number, then act it for 2-3 seconds "
+                    "into the lens.</div>")
+        body += [f"<div class='line cam'><span class='n'>{k + 1}</span>"
+                 f"<span class='t'>{html.escape(r)}</span></div>"
+                 for k, r in enumerate(rows)]
     total = sum(p["words"] for p in parts)
     summary = (f"{' + '.join(p['kind'] for p in parts)} - "
                f"about {_minutes(total)} of reading")

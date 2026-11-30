@@ -33,6 +33,36 @@ name, the formats, the topic slate, the look, and section 7 (links). Then
   beats second, stock only where nothing real exists, never a stock face.
 - **No watermark, no CTA tail** in the video. Links live in the description.
 
+## Memes: 2-3 per video (2026-11-30)
+
+Every OktAI long form and every Short gets **2-3 meme moments**, each on a
+specific line where it makes the joke land - never a quota filler. The way
+we make them (full rules in `projects/oktai.md`, "Memes"):
+
+1. **His own reaction takes first.** The meme is a known *format* played by
+   his own face, not someone else's clip: the deadpan stare with a
+   punch-in, the yes/no two-panel (head shake / nod), the slow look at the
+   lens with a raised eyebrow, the freeze-frame with a caption. His footage
+   is ours to publish and to keep in this public repo. In step 4 pick the
+   line and the format; list each as `REACTIONS = [(line, what he does)]`
+   in the project file (or `react: line | action` in a `--from` script);
+   `tools/oktai_script.py` prints them as the last Textream page, "Reaction
+   one ...", which he acts after the read in the same take.
+2. **Our own drawn reaction cards** where a face does not fit (Codex's
+   clean-storage folder characters, `Shot(image=...)` from PIL) and our
+   synthesized sounds (`core/sfx.py`: `impact`, `hook_slam`, `pop`,
+   `tv_static`, `whoosh`) - no downloaded meme sounds.
+3. **A third-party clip only with a clear licence** for YouTube, Instagram,
+   Facebook and TikTok, found by searching free sources (YouTube green
+   screens, Playphrase, Yarn and MemeScreens are discovery, not permission).
+   Propose it with its link and licence; he decides; its bytes never go in
+   the repo. Unclear rights = use 1 or 2 instead, and say so.
+
+Time each one to the delivery (the cut on the word, the sound under it,
+the speech still clear) and show him the moments in the review - one he
+rejects is dropped, not replaced with filler. Beyond the memes, still
+invent topic-specific visual ideas per video (step 4), not a generic list.
+
 ## Read these
 
 | Step | Read |
@@ -89,7 +119,10 @@ name, the formats, the topic slate, the look, and section 7 (links). Then
 4. **Write the picture first** (`workflow.md`, "Write the picture
    first"), then run **`tools/visual_check.py`** on both files and answer
    every flag before the handover: one line per sentence, what the viewer sees.
-   Every chapter shows something real - a scripted screen, a played sound,
+   Plan the 2-3 meme moments (line + format, as `REACTIONS`, see "Memes")
+   and the topic's own visual ideas for each deliverable here, then cut,
+   time and review them in Part 2. Every
+   chapter shows something real - a scripted screen, a played sound,
    a logo, our own graphics or Shorts - and a mistake is shown and marked
    (`Shot(verdict=)`), not just named. For this channel:
    the real screen (his recording, `screencap` of a public page), then a

@@ -91,7 +91,8 @@ CHAPTERS = {
                  "So the problem isn't AI", "It's videos that all look the same"],
     "voice": ["When an AI voice sounds robotic", "But I found the opposite",
               "At a hundred and fifty", "At a hundred and ninety",
-              "Listen to just one word", "And the same word inside",
+              "The second fix was how", "Line by line,", "As one paragraph,",
+              "The third fix was one-word sentences", "Listen to just one word", "And the same word inside",
               "On its own", "It sounds like a question",
               "So the fix isn't a better voice"],
 }

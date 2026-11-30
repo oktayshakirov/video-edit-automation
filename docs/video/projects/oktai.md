@@ -609,6 +609,46 @@ script does not have (or the reverse). A changed word is in the voice and not
 in the captions until the script is edited to match. A sentence that was
 never said stops the build with the list to re-record.
 
+## Memes (2026-11-30)
+
+His goal: **2-3 relevant, funny meme moments in every video**, long form and
+Short. Codex drafted the rules and three drawn folder reactions for the
+first clean-storage cut (lines 4, 16 and 61); this is the way we make them.
+
+**Why his own face.** The repo is public and every video goes to four
+platforms. A popular meme clip is someone's footage: a free download or a
+two-second length is not a licence, and Content ID or a takedown costs more
+than the joke. A meme *format* acted by him is ours, and the camera box is
+already the channel's look. So the order is: his reaction take, then our own
+drawn card, then a licensed clip only when he approves its licence.
+
+**Formats that work with one face and one camera:**
+
+| Format | What he acts | How it is cut |
+| --- | --- | --- |
+| Deadpan stare | still, eyes in the lens, no blink | hard punch-in (1.0 to 1.35), `sfx.impact`, a one-line caption |
+| Yes / no two-panel | head shake with a hand up; then a nod and a point | two stacked panels, each with its caption, `sfx.pop` on each |
+| Look at the camera | turns slowly to the lens, raises an eyebrow | the cut holds, music ducks out, no sound |
+| Freeze frame | a big reaction, any | freeze, `sfx.tv_static` or a scratch-like `hook_glitch`, caption |
+| Slow zoom | a slow realisation ("wait...") | 2 s push-in, `sfx.riser` under it |
+
+**The run.** Step 4 picks the line and the format for each moment: the
+line has to be the setup and the reaction the punchline (a warning that
+comes back, a bad idea said out loud, a promise that will not hold).
+`REACTIONS = [(line, what he does)]` in the project file (or `react: line |
+action` in a `--from` script) puts them on the script page and on the last
+Textream page as "Reaction one ...": he says the number, then acts it 2-3 s
+in the same take after the read, so the build finds each take by those
+words. In the edit, cut it on the last word of the line, keep it under 2 s,
+never over a spoken word, and show him each moment in the review. A moment
+he rejects goes, and is not replaced with a filler.
+
+**Third-party clips.** Search free sources by situation (YouTube green
+screens, Playphrase, Yarn, MemeScreens are discovery, not permission).
+Propose a clip only with its link and a licence that covers YouTube,
+Instagram, Facebook and TikTok; he decides; the bytes stay out of the repo.
+Sounds are ours (`core/sfx.py`), never a downloaded "vine boom".
+
 ## The camera box
 
 After the render, on the finished MP4:
