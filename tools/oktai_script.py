@@ -1,9 +1,12 @@
 """The script Oktay reads aloud, from the pair's project files.
 
     PYTHONPATH=. .venv/bin/python tools/oktai_script.py NAME
+    PYTHONPATH=. .venv/bin/python tools/oktai_script.py NAME --from FILE.txt
 
 Reads `projects/oktai-long/NAME.py` (its `SECTIONS`, or `sections()`) and
-`projects/oktai-short/NAME.py` (its `SENTENCES`), and writes **to the
+`projects/oktai-short/NAME.py` (its `SENTENCES`) - or, with `--from`, a
+plain script file (a script written before its project file exists; see
+`from_text`) - and writes **to the
 Desktop** (the editor, 2026-11-21: "place the script always on my desktop"):
 
 * `NAME-script.html` - a dark page to read from: numbered sentences, chapter
@@ -11,8 +14,16 @@ Desktop** (the editor, 2026-11-21: "place the script always on my desktop"):
   time, and a teleprompter (Start button or P, space or a tap to pause,
   - / + or the arrows for speed).
 * `NAME-script.txt` - the same as plain text, for a phone or a print.
+* `NAME.textream` - the same lines for **Textream** (2026-11-30), the
+  teleprompter under the MacBook notch, so he reads looking at the camera
+  and not down at a page: double-click it on the Desktop. A `.textream` file
+  is a JSON list of pages (Textream's `saveToURL`); here one page per
+  chapter, one sentence per source line, no numbers. Marks go in square
+  brackets - Textream shows them in its cue colour and skips them when it
+  matches his voice - so `[CAM]` starts a camera line and `[Chapter: X]`
+  heads a page.
 
-A copy of both stays in the recording folder `~/Movies/OktAI/NAME/` as
+A copy of all three stays in the recording folder `~/Movies/OktAI/NAME/` as
 `script.html` / `script.txt`, where a video's own screen of the page reads it.
 
 Oktay records the voice (and the camera box) only. Screens are scripted
@@ -29,6 +40,7 @@ from __future__ import annotations
 
 import html
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -103,6 +115,70 @@ def part(path: Path, kind: str):
     return {"kind": kind, "title": title, "lines": lines, "extra": extra,
             "chapters": chapters, "marks": marks, "new": new,
             "words": sum(len(norm(x)) for x in lines)}
+
+
+def from_text(path: Path) -> list[dict]:
+    """A plain script file: `title: ...` starts a video (`kind: long` or
+    `kind: short` on the next line, long by default), `# Chapter` starts a
+    chapter, one spoken line per row, `[CAM] ` marks a camera line. Blank
+    rows and `//` comments are skipped."""
+    parts: list[dict] = []
+    for row in path.read_text().splitlines():
+        row = row.strip()
+        if not row or row.startswith("//"):
+            continue
+        if row.lower().startswith("title:"):
+            parts.append({"kind": "long", "title": row[6:].strip(), "lines": [],
+                          "extra": [], "chapters": {}, "marks": set(),
+                          "new": set(), "words": 0})
+            continue
+        if not parts:
+            raise SystemExit(f"{path}: start with a 'title:' row")
+        p = parts[-1]
+        if row.lower().startswith("kind:"):
+            p["kind"] = row[5:].strip()
+        elif row.startswith("#"):
+            p["chapters"][len(p["lines"])] = row.lstrip("#").strip()
+        else:
+            if row.startswith("[CAM]"):
+                p["marks"].add(len(p["lines"]))
+                row = row[5:].strip()
+            p["lines"].append(row)
+    for p in parts:
+        p["words"] = sum(len(norm(x)) for x in p["lines"])
+    return parts
+
+
+def textream(parts: list[dict]) -> str:
+    """Pages for Textream: the new lines first (if any), then a page per
+    chapter (a Short is one page). Only the spoken words are bare text;
+    everything else is a [cue], which word tracking skips."""
+    pages = []
+    todo = []
+    for p in parts:
+        todo += [p["lines"][i] for i in sorted(p.get("new", ()))
+                 if p["lines"][i] not in todo]
+    todo += [x for p in parts for x in p.get("extra", ()) if x not in todo]
+    if todo:
+        pages.append("\n".join([f"[Record these: {len(todo)} new lines - "
+                                 "save as pickups.mov]"] + todo))
+    for p in parts:
+        page: list[str] = []
+        head = f"[{p['kind'].title()}: {p['title']} - save as {p['kind']}.mov]"
+        for i, line in enumerate(p["lines"]):
+            if i in p["chapters"] and page:
+                pages.append("\n".join(page))
+                page = []
+            if not page:
+                if head:
+                    page.append(head)
+                    head = ""
+                if i in p["chapters"]:
+                    page.append(f"[Chapter: {p['chapters'][i]}]")
+            page.append(("[CAM] " if i in p["marks"] else "") + line)
+        if page:
+            pages.append("\n".join(page))
+    return json.dumps(pages, ensure_ascii=False)
 
 
 def _minutes(words: int) -> str:
@@ -295,7 +371,9 @@ def main(argv: list[str]) -> int:
         return 2
     name = argv[0]
     parts = []
-    for kind in ("long", "short"):
+    if len(argv) >= 3 and argv[1] == "--from":
+        parts = from_text(Path(argv[2]).expanduser())
+    for kind in ("long", "short") if not parts else ():
         path = REPO / f"projects/oktai-{kind}/{name}.py"
         if path.exists():
             parts.append(part(path, kind))
@@ -307,12 +385,16 @@ def main(argv: list[str]) -> int:
     html, txt = page(name, parts), text(name, parts)
     (d / "script.html").write_text(html)
     (d / "script.txt").write_text(txt)
+    prompter = textream(parts)
+    (d / "script.textream").write_text(prompter)
     desk = DESKTOP / f"{name}-script.html"
     desk.write_text(html)
     desk.with_suffix(".txt").write_text(txt)
+    (DESKTOP / f"{name}.textream").write_text(prompter)
     for p in parts:
         print(f"{p['kind']}: {len(p['lines'])} lines, ~{_minutes(p['words'])}")
     print(desk)
+    print(DESKTOP / f"{name}.textream", "- double-click to open in Textream")
     return 0
 
 

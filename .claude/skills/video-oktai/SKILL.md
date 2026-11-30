@@ -111,10 +111,18 @@ name, the formats, the topic slate, the look, and section 7 (links). Then
    screen takes, no frame sheets. The first render is Part 2's, with his
    voice; the picture is checked there. `draft=True` stays in the code for
    when he asks for one.
-6. **Hand him the script.** `tools/oktai_script.py <name>` writes
-   **`~/Desktop/<name>-script.html`** (always the Desktop - his call,
-   2026-11-21; dark, numbered, CAM marks, a teleprompter with a Start
-   button) and `<name>-script.txt`. Send the Desktop `.html` with
+6. **Hand him the script.** `tools/oktai_script.py <name>` writes, always
+   to the Desktop (his call, 2026-11-21), **`<name>.textream`** - the file
+   he reads from - plus `<name>-script.html` (dark, numbered, CAM marks, a
+   browser teleprompter; the fallback) and `<name>-script.txt`. A script
+   with no project file yet goes through `--from <file>.txt` (format in
+   `from_text`; `projects/oktai-long/clean-storage.txt` is one). He reads
+   in **Textream** (`brew install --cask textream`, installed 2026-11-30):
+   the text sits under the MacBook notch, right next to the camera, so his
+   eyes stay on the lens - reading the HTML page made him look down and
+   cost the first clean-storage take its picture (2026-11-30). How he uses
+   it is in `projects/oktai.md`, "Reading under the notch"; give him those
+   few lines with the files. Send the `.textream` and the `.html` with
    SendUserFile, list any `[CHECK]` questions, say where to save the files
    (`long.mov`, `short.mov`, or `long.m4a` + `long-cam.mov` for a separate
    mic), give him **the recording setup** (`projects/oktai.md`,

@@ -1,0 +1,96 @@
+// OktAI long form: the AI storage-cleanup skill. Simplified 2026-11-30 from
+// the Codex draft (Documents/Codex/2026-11-29/run/work/storage-script/make.py)
+// for the re-record under the notch. Same 72 lines in the same order, so the
+// line-keyed notes in clean-storage-handoff.md (reactions on 4, 16, 61; CAM
+// on 1, 5, 6, 7, 23, 46, 48, 52, 59, 65, 68, 72) still point at the same lines.
+// Facts checked against ~/.claude/skills/clean-storage/SKILL.md.
+// Build the read-aloud files:
+//   PYTHONPATH=. .venv/bin/python tools/oktai_script.py clean-storage --from projects/oktai-long/clean-storage.txt
+title: I Built an AI Skill to Free Up Storage on My Computer (working title)
+kind: long
+
+# Your laptop is full
+[CAM] You want to export a video or install an update. And your laptop says: not enough storage.
+You open the storage settings. A huge part is full of files you don't know.
+You delete a few downloads and empty the trash. Now you have enough room.
+A few weeks later, the warning is back.
+[CAM] The worst part is not the full disk. It's not knowing what is safe to delete.
+[CAM] I'm a developer. My laptop fills up with build files, old simulators and caches.
+[CAM] So I built an AI skill for it. It checks my storage and gives me a cleanup plan. I check the plan before anything is deleted.
+I'll show it on my Mac. But the same idea works on Windows too.
+I'll show you how it works, what it looks for, and how to make it fit your own work.
+And I'll leave the prompt in the description, so you can build your own.
+
+# Why storage disappears
+First, why does this happen?
+When I build an app, my tools save files to make the next build faster.
+Xcode has Derived Data. Android has Gradle caches. And every project has its own build folders and downloads.
+Then there are simulators, Android system images, and different SDK versions.
+Each one was there for a reason. But over time, they add up.
+And the biggest folder is not always the one to delete.
+An old Xcode archive can be an app I released. I need it to read crash reports later.
+A simulator can hold test data. And a project may still need an old SDK.
+If you edit videos, it looks different.
+Your space goes to camera footage, render caches, proxies, and many exports of the same project.
+Some of that you can make again. Your original footage and project files, maybe not.
+A photographer has raw photos and backups. A designer has big project files and old exports.
+[CAM] So the question is not: what is big? It's: what is this, do I still need it, and can I make it again?
+
+# Give the AI a repeatable job
+That's where the skill comes in.
+A skill is a set of instructions for an AI assistant. You write it once and use it again.
+Mine is made for my Mac and my developer tools. It's not a cleaner for every computer.
+To scan your computer, the AI needs access to your folders. A normal chat can't see your files.
+Give it access only to the folders it needs. And check its permissions before you start.
+When I ask it to clean my storage, it starts with a scan. It only looks. It doesn't delete.
+It checks how much space is free. Then it looks at my developer folders and my projects.
+It finds build caches, simulators, SDKs and project packages.
+I can ask it: check my developer folders and explain the biggest ones, but don't change anything.
+If it finds a big cache, I can ask: what made this? Is it in use? What happens if I delete it?
+On Windows, the skill needs other folders and other tools.
+For a video editor, it should ask which editing app you use, and check its cache and media folders.
+The point is: teach the AI how you work. Then it looks closer, and doesn't treat every big folder the same.
+
+# What can go and what needs a check
+After the scan, the skill sorts everything into groups.
+The first group can be built again, like Xcode Derived Data or build caches.
+Deleting them frees space. But the next build is slower, because the tools make or download them again.
+The second group needs a closer look first.
+Before it deletes an Android system image, it checks if an emulator still uses it.
+Before it deletes project packages, it checks for a lockfile, and if something is running from them.
+It keeps Xcode archives, unless I say otherwise. They can be important for released apps.
+And it protects my source code, signing keys, environment files, and project settings.
+For video work, it's the same idea. Can this render cache or proxy be made again? And how long would that take?
+[CAM] Keep your original footage, your project files, and anything you can't make again. Unless you really decided to delete them.
+If the AI doesn't know what something is, it should say so and leave it alone.
+
+# You approve the plan
+[CAM] Now the most important part. The skill shows me a plan before it deletes anything.
+The plan lists each folder, its size, what goes, what stays, and how much space I should get back.
+I can say: keep this folder. Or: explain this in simple words. Or: check another folder.
+I can ask questions, take things off the list, or stop everything.
+[CAM] Only when I approve the plan does the AI delete anything.
+Before that, I can make sure I have a backup of anything important.
+After the cleanup, it checks that the folders are really gone. And it compares the free space before and after.
+That difference is the real result. A folder's size is only a guess of what you get back.
+On a Mac, shared files and the system itself can make the two numbers different.
+The AI can also work in a sandbox. There, a delete can look done when nothing changed.
+So the skill checks what really happened. And if it can't check, it says so.
+
+# Stop the same problem coming back
+[CAM] Cleaning once helps. But I also want to know why the space went.
+Here's one example from the skill. A Gradle cache was saved inside a project, not in its normal place.
+Deleting it frees space for a while. But it grows back with every build.
+Find the setting behind it, and you fix the cause, not just the symptom.
+For a video editor, it could be a cache folder that keeps filling the main drive. Or old exports from every project.
+So check from time to time. See what grows. Decide what to keep or move, before the warning comes.
+[CAM] A skill won't stop your storage from filling up. New files and caches will keep coming.
+But it gives you a clear way to check, and a better decision next time.
+
+# Make your own
+You don't need to be a developer for this. But you need to tell the AI about your computer and how you use it.
+[CAM] I'll leave a prompt in the description. It helps you build a storage skill for your own setup.
+Tell it your system, your main apps, and the work you do.
+Make it scan first, explain what it finds, protect your important files, and wait for your OK before it changes anything.
+Then, when your storage gets full again, you find the real problem. No more guessing what to delete.
+[CAM] If this helped, subscribe for more simple ways to build with AI. See you in the next one.

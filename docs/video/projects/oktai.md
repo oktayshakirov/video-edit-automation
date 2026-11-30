@@ -317,6 +317,36 @@ of those lines would come from the wrong script.
   and the face is synced to the voice by cross-correlating the camera's own
   sound (`facecam.sync_offset`).
 
+### Reading under the notch (Textream, 2026-11-30)
+
+The first clean-storage take had good audio and an unusable picture: he
+read the HTML page lower on the screen and looked down the whole time. He
+now reads in **Textream** (free, MIT, github.com/f/textream; signed and
+notarized; `brew install --cask textream`, 1.8.0 installed 2026-11-30). It
+shows a few lines in a strip hanging from the MacBook notch, a finger's
+width from the camera, and highlights each word as he says it.
+
+- **Open:** double-click `~/Desktop/<name>.textream` (from
+  `tools/oktai_script.py`). One page per chapter, one sentence per line, no
+  line numbers. `[CAM]` and `[Chapter: ...]` are cues: Textream shows them
+  in its cue colour and does not wait for him to say them.
+- **Settings, once:** Guidance **Word Tracking**, language **English (US)**
+  (it follows his voice and waits when he stops or repeats); overlay
+  **Pinned to Notch**, **Fixed Display** = the MacBook screen; font **LG
+  or XL**, reading position **Near Top** so the live line stays closest to
+  the lens; **Auto Next Page** on. It asks for the microphone and speech
+  recognition the first time - allow both (Apple may process the speech
+  on its servers, Textream's own note). If tracking loses him, **Classic**
+  scrolls at a fixed speed (Space pauses, the arrows move a sentence).
+- **Read:** start with ⌘↩ from the editor, look at the strip, not the
+  recording window. On a mistake say the whole line again as before;
+  ← steps back a sentence if the highlight ran ahead. The camera app can
+  stay on the external screen or hidden - the strip is all he needs.
+- **The camera is the MacBook's own** for this to work (the first clean-storage take was: 720p from the 14" MacBook Pro, Mac14,9). With a separate
+  camera, put Textream in **Floating Window** right under that lens, or use
+  its iPhone app / external-display mirror on a beam-splitter.
+- The HTML page stays the fallback (no Mac in front of him, or a phone).
+
 ## Building with a recording
 
 ```python
