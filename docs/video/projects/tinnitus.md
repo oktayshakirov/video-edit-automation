@@ -978,7 +978,7 @@ clock), row 7 `fan-noise-444-breathing` (triangle 4-4-4, path), row 8
 `pink-noise-box-breathing` (box, with `luna`), row 9
 `white-noise-sigh-breathing` (physiological sigh 3-1-6, path). **The
 queue is done.** Picked by taste since: `green-noise-46-breathing`
-(4-6, clock, 2026-11-25). Go round again picking the exercise and guide by taste
+(4-6, clock, 2026-11-25). Then `deep-brown-46-breathing` (4-6, ring, 2026-11-30). Use the published session cover as the layout reference for both formats. Go round again picking the exercise and guide by taste
 (E13's verdict, `experiments.md`), never the same pair as the last
 session.
 
