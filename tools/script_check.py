@@ -638,7 +638,11 @@ def check(sc: Script) -> list[Finding]:
             m = re.search(r"^COVER_STYLE\s*=\s*[\"']([a-z]+)[\"']",
                           q.read_text(errors="replace"), re.M)
             prev.append(m.group(1) if m else None)
-        if style and len(prev) == 2 and prev[0] == prev[1] == style:
+        # A session always takes the session cover (thumbnails.md, "A
+        # session's cover leads with..."), so rotation does not apply to it
+        # (2026-12-02, crickets-21-breathing).
+        if (style and style != "session" and len(prev) == 2
+                and prev[0] == prev[1] == style):
             f.append(Finding("cover-rotation", "module",
                              f"COVER_STYLE {style!r} is the third in a row - "
                              "the last two covers were it too; pick another "

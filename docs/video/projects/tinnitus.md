@@ -817,6 +817,13 @@ fresh in its own style. So:
   again, and the video that used it still re-renders. Never import another
   video's look.
 
+**A look's subject sits clear of the guide, in both orientations
+(2026-12-02).** The clock's dial is 370px in radius right of centre in
+landscape, and 430px in the Short, where its rim comes down to about 0.80
+of the frame height. `CricketBokeh`'s first Short put the cricket's head
+under the dial; it now sits below 0.82 h. Look at a guide frame of the
+Short, not only the look's still, before the hour render.
+
 **A look that reads the breath must also build with `pattern=None`.** The
 session thumbnails call `looks.make(look, W, H, 60.0)` with no pattern, so a
 look that raises on a non-dividing period (`StarPulse` at 4-7-8 did) breaks
@@ -861,7 +868,8 @@ Patterns used so far: 4-in/6-out (masking-breathing, rain, cat purr), 4-7-8
 (forest chorus), 5-in/5-out with no holds (bird chirps), 6-6-6-6 (soft
 orbit), 2:1 (tranquil zenith), coherent 6-6 (soft flames), triangle 4-4-4
 (fan noise), box again (pink noise), physiological sigh 3-1-6 (high
-frequency white noise), 4-6 on the clock (green noise). Pick one off this
+frequency white noise), 4-6 on the clock (green noise), 4-6 on the ring
+(deep brown), 2:1 on the clock (crickets). Pick one off this
 list's tail, or a new one, rather than the last session's.
 
 ## The intro
@@ -978,7 +986,8 @@ clock), row 7 `fan-noise-444-breathing` (triangle 4-4-4, path), row 8
 `pink-noise-box-breathing` (box, with `luna`), row 9
 `white-noise-sigh-breathing` (physiological sigh 3-1-6, path). **The
 queue is done.** Picked by taste since: `green-noise-46-breathing`
-(4-6, clock, 2026-11-25). Then `deep-brown-46-breathing` (4-6, ring, 2026-11-30). Use the published session cover as the layout reference for both formats. Go round again picking the exercise and guide by taste
+(4-6, clock, 2026-11-25). Then `deep-brown-46-breathing` (4-6, ring, 2026-11-30), then
+`crickets-21-breathing` (2:1, clock, 2026-12-02). Use the published session cover as the layout reference for both formats. Go round again picking the exercise and guide by taste
 (E13's verdict, `experiments.md`), never the same pair as the last
 session.
 

@@ -94,6 +94,7 @@ the DistroKid title in the ledger and the site's in the description.
 | Colors of Calm | Green Meadow (green noise; rendered from the album spec at 61 minutes) | `green-noise-46-breathing` (1 hour) | 2026-11-25 |
 | Nature Inspired Sound Therapy (Earth's Lullaby) | River (track 2) | `river-sounds-55-breathing` (1 hour + Short, 5-5 breathing) | 2026-11-28 |
 | Colors of Calm | Deep Brown | `deep-brown-46-breathing` (1 hour + Short) | 2026-11-30 |
+| Nature Inspired Sound Therapy (Earth's Lullaby) | Crickets (track 4, fetched as `Crickets.mp3`; vault id `dbv0r`) | `crickets-21-breathing` (1 hour + Short, 2:1 on the clock) | 2026-12-02 |
 
 **Not album tracks** (no row above takes them off the list):
 `478-breathing-white-noise` is generated white noise (`soundbed.Bed`);
@@ -114,9 +115,9 @@ that session's docstring** - that is how Rain was found to be used.
 | Purring Melodies | `/zen/cat-purr-sounds` | four of Deep Sleep Purr, Violin Purr Serenade, Dreamy Purrs, Gentle Night Purr, Purr Therapy (one is used, name unknown) |
 | Fireside Harmony | `/zen/fire-sounds` | Flickering Quiet, Twilight Musicbox, Breezy Warmth |
 | Background Blur | `/zen/evening-sounds` | Crackle Lo-fi, Cozy Lo-fi Shelter, Hearthside Hours, Deep Resonance |
-| Morning Ritual Ambiance | `/zen/morning-sounds` | Peaceful Start, Refreshing Shower, Hair Dryer Breeze, The Breakfast Flame, Laundry Background, Drying Serenity - **whole album unused** |
+| Morning Ritual Ambiance | `/zen/morning-sounds` | **Skipped - do not build sessions on this album** (the editor, 2026-12-02: "lets skip morning unfolding the whole album"). Tracks for the record: Peaceful Start, Refreshing Shower, Hair Dryer Breeze, The Breakfast Flame, Laundry Background, Drying Serenity |
 | Water Sound Therapy | `/zen/water-sounds` | Zen Flow, Harmonious Waves, Serenity Stream, Dreamy Lagoon, Mystic Brook |
-| Nature Inspired Sound Therapy | `/zen/nature-sounds` | Waterfall, Crickets, Crickets2 |
+| Nature Inspired Sound Therapy | `/zen/nature-sounds` | Waterfall, Crickets2 |
 | Notched Sound Therapy | `/zen/notched-sounds` | Tranquilify 5000 Hz, Harmonics 6000 Hz, Resonance 7000 Hz, Harmonics 8000 Hz, Tranquilify 9000 Hz - **whole album unused** |
 | Colors of Calm | `/zen/noise-colors` | Silver Veil, Grey Balance, Velvet Night. Released 2026-11. Generated, not recorded, so **render the track at the session's length, do not fetch or tile it** (below). Its spec's docstring has every track's measured bands |
 
@@ -151,6 +152,10 @@ peak near 5.3 kHz, ~39 soft pings a minute - band-passed white noise,
 titled "High Frequency White Noise" with masking copy. Green Meadow
 (green noise) re-rendered to the spec's numbers (18 / 55 / 26 / 0.5 / 0.0,
 centroid 775 Hz): a soft mid-range noise with nothing above 4 kHz, so a
-comfort bed, titled "Green Noise" with comfort copy. Run
+comfort bed, titled "Green Noise" with comfort copy. Crickets (Earth's
+Lullaby) is a dense chorus, always on: 62% at 1-4 kHz (peak 3.3 kHz), 29%
+above 8 kHz, 1% at 4-8 kHz, 0.18% of 100ms windows below -50 dB (all in
+its fade-in) - a masking bed, titled "Cricket Sounds" with partial-masking
+copy and no claim on a high whistle. Run
 `band_energy` and the near-silent-window share on the file
 (`projects/tinnitus.md`, "A comfort session is not a masking session").
