@@ -1,6 +1,6 @@
 ---
 name: video-audit
-description: Pull and review how the user's videos are performing on every platform - YouTube (Shorts and long-form, with per-second retention curves), TikTok, Instagram Reels and Facebook - for the drone, Crypto Wiki and Tinnitus Help channels. Use whenever the user asks how a particular video is doing, wants views checked on a platform, wants a title, description, tags or thumbnail reviewed or rewritten, or runs /video-audit for one of those. Also use when they name one of their videos or paste a URL of their own and ask what to change, and when they want a metadata change applied. It can edit YouTube metadata and upload new videos with their thumbnails, but never deletes, and it is read-only everywhere else. A general audit of the channels ("run the audit", "what works and what does not", "how are we doing") is videos-performance, which drives this skill for every pull; for the full publish sequence use publish-video.
+description: Pull and review how the user's videos are performing on every platform - YouTube (Shorts and long-form, with per-second retention curves), TikTok, Instagram Reels and Facebook - for the OktAI (Oktay's own, the main channel), Crypto Wiki, Tinnitus Help and drone channels. Use whenever the user asks how a particular video is doing, wants views checked on a platform, wants a title, description, tags or thumbnail reviewed or rewritten, or runs /video-audit for one of those. Also use when they name one of their videos or paste a URL of their own and ask what to change, and when they want a metadata change applied. It can edit YouTube metadata and upload new videos with their thumbnails, but never deletes, and it is read-only everywhere else. A general audit of the channels ("run the audit", "what works and what does not", "how are we doing") is videos-performance, which drives this skill for every pull; for the full publish sequence use publish-video.
 ---
 
 # Video views audit
@@ -19,7 +19,16 @@ YouTube reads the smallest platform of the three.
 | --- | --- | --- | --- | --- |
 | Tinnitus Help | `tinnitus` | `@tinnitushelp.me` | `tinnitushelp.me` | `TheTinnitusHelp` |
 | Crypto Wiki | `crypto` | `@thecrypto.wiki` | `thecrypto.wiki` | `thecryptowiki` |
+| **OktAI** (the main channel) | `oktai` (@okt-ai) | `@oktai.shakirov` | - | - |
 | Drone (Drone Pal) | `drone` | - | - | - |
+
+**OktAI posts to YouTube and TikTok only**, and is read on its own terms:
+Oktay's voice and face, judged on its own history plus the person numbers
+(subscribers per 1,000 views, likes and comments per 100). Never set it
+against the article channels' numbers (`videos-performance`, "The
+channels, in three groups"). Its reach job was created on 2026-12-02.
+On 12-02 the TikTok profile kept the tinnitus grid's links beside its own:
+filter on `author.uniqueId` as below.
 
 **Drone is out of every review and general audit** (the editor, 2026-11-10):
 its views and analytics are not pulled or counted. Read a drone video only
