@@ -20,7 +20,7 @@ YouTube reads the smallest platform of the three.
 | Tinnitus Help | `tinnitus` | `@tinnitushelp.me` | `tinnitushelp.me` | `TheTinnitusHelp` |
 | Crypto Wiki | `crypto` | `@thecrypto.wiki` | `thecrypto.wiki` | `thecryptowiki` |
 | **OktAI** (the main channel) | `oktai` (@okt-ai) | `@oktai.shakirov` | - | - |
-| Drone (Drone Pal) | `drone` | - | - | - |
+| Drone | `drone` (@oktay.shakirov) | `@oktay.shakirov` | - | - |
 
 **OktAI posts to YouTube and TikTok only**, and is read on its own terms:
 Oktay's voice and face, judged on its own history plus the person numbers
@@ -30,9 +30,12 @@ channels, in three groups"). Its reach job was created on 2026-12-02.
 On 12-02 the TikTok profile kept the tinnitus grid's links beside its own:
 filter on `author.uniqueId` as below.
 
-**Drone is out of every review and general audit** (the editor, 2026-11-10):
-its views and analytics are not pulled or counted. Read a drone video only
-when the user names it.
+**Drone is back in the review** (the editor, 2026-12-02; it was out from
+11-10): pull it like the others, as its own group. Its TikTok grid is
+long (87+ videos): the video pages rate-limit after ~25 detail reads, so
+read plays from the grid's `innerText` and decode each date from the id
+(`new Date(Number(BigInt(id) >> 32n) * 1000)`), and fetch details only for
+the newest ~20 and any breakout.
 
 Handles are in each site's footer (`~/Coding/tinnitus-blog`,
 `~/Coding/crypto-wiki`) if they ever change.
@@ -293,8 +296,8 @@ ranking and no winner.
 
 ## Channel context — drone
 
-*Only when the user asks about a drone video by name - the drone channel is
-not part of any review or general audit since 2026-11-10.*
+*Read in every review since 2026-12-02 (`videos-performance`, "Drone -
+back in the review"); baseline `history/drone/2026-12-02.md`.*
 
 - **The format since late 2026** (the editor, 2026-12-02): on YouTube and
   TikTok every Short is a **quote on screen** over drone footage, short,

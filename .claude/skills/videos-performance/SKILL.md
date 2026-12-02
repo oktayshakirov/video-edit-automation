@@ -1,11 +1,29 @@
 ---
 name: videos-performance
-description: The recurring performance review of the videos, run 2-3 times a month, in two groups - OktAI, Oktay's own channel and the main one (his voice and face; YouTube and TikTok), and the AI-built article channels Tinnitus Help and Crypto Wiki (YouTube with retention curves, TikTok, Instagram Reels, Facebook). Never the drone channel. Pulls the numbers, compares them against the last snapshot, judges the running experiments, turns findings into changes to the video build rules, tools and skills, reviews those changes with the user before applying them, and sets what the next run checks. Use when the user runs /videos-performance, asks how OktAI is doing, asks to "run the audit" or "a new audit", asks what is working and what is not, asks how the channels are doing overall, wants the regular review, or wants to plan the next round of video improvements. For one video, one platform, or a metadata change use video-audit; for building videos use video-tinnitus / video-crypto / video-drone.
+description: The recurring performance review and planning of all four channels, run 2-3 times a month, in three groups - OktAI, Oktay's own channel and the main one (his voice and face; YouTube and TikTok); the AI-built article channels Tinnitus Help and Crypto Wiki (YouTube with retention curves, TikTok, Instagram Reels, Facebook); and the drone channel (quote Shorts and montages; YouTube and TikTok). Reviews all four, or the one the user names first. Pulls the numbers, compares them against the last snapshot, judges the running experiments, turns findings into changes to the video build rules, tools and skills, reviews those changes with the user before applying them, and sets what the next run checks. Use when the user runs /videos-performance, asks how OktAI is doing, asks to "run the audit" or "a new audit", asks what is working and what is not, asks how the channels are doing overall, wants the regular review, or wants to plan the next round of video improvements. For one video, one platform, or a metadata change use video-audit; for building videos use video-tinnitus / video-crypto / video-drone.
 ---
 
 # Video performance review
 
-The loop that keeps the video pipeline learning. The user runs it **2-3 times a
+The loop that keeps the video pipeline learning, and plans what each
+channel builds next.
+
+## Starting a run (the editor, 2026-12-02)
+
+**When the user names a channel** ("review drone first", "OktAI"), start
+with that one, finish its whole loop - pull, snapshot, judge, plan - and
+then ask whether to go on to the others. **When no channel is named,
+review all four** in this order: OktAI, Tinnitus Help, Crypto Wiki,
+drone. Every channel in a run gets **both halves**: the performance audit
+(the numbers against its last snapshot) and **the planning** (what it
+builds next, step 7). The newest snapshot of each, and when it was taken:
+
+| channel | snapshots | baseline |
+| --- | --- | --- |
+| OktAI | `history/oktai/` | 2026-12-02, its first review |
+| Tinnitus Help, Crypto Wiki | `history/` | 2026-11-24 (last full run) |
+| Drone | `history/drone/` (with per-video CSV and TikTok list) | 2026-12-02, back in the review |
+ The user runs it **2-3 times a
 month**, and its value comes from two things: **comparison over time** (every
 run reads the last snapshot first and writes a new one), and **findings that
 reach the build** (a finding that stays in a report changes nothing; the next
@@ -33,10 +51,10 @@ The targets and their dates are in `experiments.md`, "The Shorts goal".
 | --- | --- | --- | --- |
 | **OktAI - the main channel** | OktAI: YouTube `--channel oktai` (@okt-ai), TikTok `@oktai.shakirov` | YouTube, TikTok | **always, read first** |
 | **The article channels** (AI-built) | Tinnitus Help, Crypto Wiki | YouTube, TikTok, Instagram, Facebook | always |
-| **Drone** | Drone Pal | - | **never** |
+| **Drone** | YouTube `--channel drone` (@oktay.shakirov, "Oktay Shakirov \| Drones"), TikTok `@oktay.shakirov` | YouTube, TikTok | always, read last |
 
-A run may cover one group ("review OktAI") or both; the snapshot says which.
-Numbers, verdicts and lessons are never mixed across groups.
+A run may cover any of them; the snapshot says which. Numbers, verdicts
+and lessons are never mixed across groups.
 
 ### OktAI is different, and it is the main channel
 
@@ -89,19 +107,38 @@ him, and through it the books, the apps, the portfolio and work offers
   - **A demand map**, `docs/video/demand/oktai.md`, seeded from the
     plan's topic slate, so step 4 can extend it one branch a run.
 
-**The drone channel is out of the review** (the editor, 2026-11-10). Do not
-pull, count or report its views and analytics in a run, even when a drone
-experiment is open. Drone work is read only when the user asks about one
-drone video by name.
+### Drone - back in the review (the editor, 2026-12-02)
 
-**What drone is now (the editor, 2026-12-02), for when it comes back:**
-on YouTube and TikTok **every Short is a quote on screen** over drone
-footage - short, on trending music, made so the viewer watches it again
-(the loop). **One did almost 40k views on TikTok this way** (the editor's
-figure, not pulled). On YouTube the Shorts are **quotes of the day**; long
-forms are montages and rare. A detailed read of what works and what does
-not is planned for later - when it comes, it is its own group's run, never
-mixed into OktAI's or the article channels' numbers.
+Out from 2026-11-10 to 2026-12-02; back as its own group. Baseline:
+`history/drone/2026-12-02.md`.
+
+**What it is now:** on YouTube and TikTok **every Short is a quote on
+screen** over drone footage (`video-drone`, the quote short) - 7-14 s, on
+**trending music**, built so the viewer **watches it again**. YouTube
+Shorts are "Quote of the Day #N"; long forms are montages and rare (the
+last on 09-01). It is a different product from both other groups: no voice
+to keep people, a picture and a line, judged on the loop.
+
+**Its numbers:**
+
+| platform | the number | baseline (12-02) |
+| --- | --- | --- |
+| TikTok | plays per Short against its buckets, and breakouts | most 233-432 since 11-13; one hit at **45.9K** (11-12) |
+| TikTok | likes, saves and shares per play | 7-12% likes on recent uploads |
+| YouTube Shorts | views against the ~1,000 bucket | median 962, 14 of 29 quote Shorts at 1,000+ |
+| YouTube Shorts | **the loop** - the curve's opening % and last frame | opening median 121% |
+| YouTube Shorts | seconds and % per counted view | median 3.7 s, 38% |
+| YouTube long | views, AVD / AVP, source | 85-2,102; browse made the two hits |
+| both | subscribers / followers | 221 / 621 |
+
+**Its tags** (step 3): the quote (whose line, its theme, its length in
+words), the place and shot, the sound (trending, original), the length,
+quote vs POV, and the post time. A breakout on TikTok is read video by
+video (`video-audit`, TikTok): what it did that the next ten did not.
+Its lessons go to `docs/video/projects/drone-short.md` and
+`drone-long.md`, never to the article docs. **TikTok outweighs YouTube
+here** (`drone-short.md`, "TikTok and YouTube are not one audience"); do
+not judge a drone Short on its YouTube number alone.
 
 ## Files
 
@@ -141,14 +178,15 @@ when the run itself changes order or gains a step.
 
 ## The run
 
-1. **Load the past.** Read the newest snapshot of each group in the run
-   (`history/oktai/` and `history/`), `changes.md`
+1. **Load the past.** Read the newest snapshot of each channel in the run
+   (`history/oktai/`, `history/`, `history/drone/`), `changes.md`
    (what the builds changed since the last run), `videos.md`, and all of
    `experiments.md`, **Open checks** first. Note today's date, days since the
    last run, and how long each experiment has run.
 2. **Pull every platform** with `video-audit`'s procedures: **OktAI on
    YouTube and TikTok first** (it posts nowhere else), then both article
-   channels on all four platforms, never drone. Do not skip a dull platform; Instagram went to zero without anyone
+   channels on all four platforms, then **drone on YouTube and TikTok**
+   (every 2026 upload; `retention` for each Short since the last run). Do not skip a dull platform; Instagram went to zero without anyone
    noticing. **Impressions and CTR come from `youtube-audit reach`**
    (every channel in the run, `--start` the last run's date; added
    2026-11-17; OktAI's job since 2026-12-02). It
@@ -193,8 +231,9 @@ when the run itself changes order or gains a step.
    re-splits half-gone and seconds per view by sentence-2 start, bare
    stretch, length, replay and stock share. Put the splits in the snapshot,
    and retire a `retention_check` flag whose split has stopped predicting.
-4. **Write the snapshot** to `history/oktai/<today>.md` for OktAI and
-   `history/<today>.md` for the article channels, each in the shape of its
+4. **Write the snapshot** to `history/oktai/<today>.md` for OktAI,
+   `history/drone/<today>.md` (plus the per-video CSV and TikTok list) for
+   drone, and `history/<today>.md` for the article channels, each in the shape of its
    last one: totals table, per-platform rows, the retention cohort with
    tags, and for OktAI the person numbers.
    **Then extend each channel's demand map by one branch** - the next
@@ -221,8 +260,13 @@ when the run itself changes order or gains a step.
    - the numbers against the last run, per platform, never mixed;
    - each experiment's verdict;
    - a **proposed changes** table: finding | evidence (which videos, how
-     many) | rung | file | the change - OktAI's first, then the article
-     channels'.
+     many) | rung | file | the change - per channel, in the run's order;
+   - **the plan, per channel**: what it builds next and why, from its
+     "What works" block, its demand map and its Open checks - the next
+     topics (OktAI, article channels) or the next quotes, places and
+     sounds (drone), and whether a long form is due. The user picks; the
+     build skill (`video-oktai`, `video-tinnitus`, `video-crypto`,
+     `video-drone`) starts from that pick.
 
    Snapshot, ledger statuses and Open checks are bookkeeping and are written
    without asking. **Rule, gate, tool and skill changes wait for the user's
