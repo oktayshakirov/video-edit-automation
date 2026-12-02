@@ -69,6 +69,26 @@ is past its verdict age yet. Read before step 1 of `video-oktai`.*
 - Whether memes (from `clean-storage`) and reading under the notch change
   the curve.
 
+### Drone - quote Shorts and montages
+
+*As of 2026-12-02 (`history/drone/2026-12-02.md`), the baseline after its
+return to the review. Read before `video-drone`. Drone videos have no rows
+below; per-video numbers are in the snapshot's CSV.*
+
+- **The quote Short is the format.** YouTube #15-#43 (10-24 to 11-30, 29
+  Shorts, 7-14 s): median 962 views, 14 at 1,000+, 95% from the Shorts
+  feed; every one opens above 100% (median 121%) - they loop.
+- **TikTok is hit-driven.** One quote Short took 45.9K (11-12, original
+  sound, 9.5% likes, 696 saves); the 17 after it, on trending sounds, took
+  233-432. Most uploads land 250-1,000, about one in twenty breaks out.
+- **Likes per play run high on TikTok** (7-12% recently) - the audience
+  that does see them likes them.
+- **Montage long forms are rare and live on search** (85-421), except a
+  known city or a news hook pushed by browse (Berlin 1,227, Eurovision
+  2027 Burgas 2,102). None since 09-01.
+- **Not known yet:** what made the 45.9K one break out; whether loop %
+  predicts reach (on YouTube #36 looped most and took 379).
+
 ### The article channels - Tinnitus Help and Crypto Wiki
 
 *As of 2026-11-24 (`history/2026-11-24.md`).*
