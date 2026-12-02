@@ -29,6 +29,48 @@ running; this file is where a verdict on a *video* lives.
 Rewritten every review from the rows and the snapshots. Short, dated, and
 each line names its evidence. **Read this before step 1 of a build.**
 
+One block per group (`SKILL.md`, "The channels, in three groups"). A
+lesson from one group is not a rule for the other until that group's own
+numbers agree.
+
+### OktAI - the main channel
+
+*As of 2026-12-02 (`history/oktai/2026-12-02.md`), the first read; nothing
+is past its verdict age yet. Read before step 1 of `video-oktai`.*
+
+**Looks promising (early)**
+
+- **A confession with our own number as the title, his face on the
+  cover.** "My 89 AI Videos Were Slop": 219 views in 7 days, 72% from
+  browse, 35% average viewed over 5:16, 12 likes. One video.
+- **People who come stay, once the stake is said.** Slop holds 62-64%
+  from 25s to 50s and stays near 28% from 3:00 to the end.
+- **The person numbers are high from the start**: ~20 subscribers per
+  1,000 YouTube views, 5.5 and 11.5 likes per 100 long-form views. The
+  baseline, not yet a result.
+
+**Looks weak (early)**
+
+- **Opening on what other people do.** Both long forms start on the
+  internet's AI videos and lose their steepest share in the first 7-11s,
+  before "I" and our number (slop -10 at 6s, -12 at 16s; audiobooks -22
+  at 7s, -13 at 10s, half gone at 21s). Two videos.
+- **Five chapter Shorts on one shared 8-9s intro.** The subject lands at
+  ~9s every day for five days; the one curve (music) is half gone at 13s,
+  5.1s a counted view. One curve.
+- **TikTok has not noticed the face yet**: every OktAI Short sits at
+  593-638 plays, the article channels' bucket.
+
+**Not known yet**
+
+- CTR of either cover (reach from ~12-04).
+- Whether the audiobook chapter Shorts' own 4s intro holds better than
+  the slop chapters' shared one.
+- Whether memes (from `clean-storage`) and reading under the notch change
+  the curve.
+
+### The article channels - Tinnitus Help and Crypto Wiki
+
 *As of 2026-11-24 (`history/2026-11-24.md`).*
 
 **Works**
@@ -116,14 +158,21 @@ each line names its evidence. **Read this before step 1 of a build.**
 | 2026-11-21 | tinnitus short | `pink-noise-box-breathing-short` | no evidence | drawn 0/1, stock 0/1; -; opener -; cover -; voice - | YT 29 at 3 days, no curve; FB 195; TikTok 693 | too early | - |
 | 2026-11-23 | tinnitus long | `white-noise-sigh-breathing-60min` | E25 a named noise leads the session (white-noise sessions 47 and 7.6 v... | drawn 0/1, stock 0/1; -; opener -; cover -; voice - | YT 41 at 1 day, CTR 5.45% on 312; FB 217 (E25) | too early | - |
 | 2026-11-23 | tinnitus short | `white-noise-sigh-breathing-short` | no evidence | drawn 0/1, stock 0/1; -; opener -; cover -; voice - | YT 80 at 1 day; FB 118; TikTok 583 | too early | - |
-| 2026-11-25 | oktai long | `why-ai-videos-feel-fake` | no evidence | drawn 57/60, stock 3/60; reel, steps, lesson, logos, diagram, wall, voice, phones, bars, chart; opener -; cover -; voice - | - | too early | - |
-| 2026-11-25 | oktai short | `why-ai-videos-feel-fake` | no evidence | drawn 8/8, stock 0/8; reel, voice, bars; opener -; cover -; voice - | - | too early | - |
+| 2026-11-25 | oktai long | `why-ai-videos-feel-fake` | no evidence | drawn 57/60, stock 3/60; reel, steps, lesson, logos, diagram, wall, voice, phones, bars, chart; opener -; cover -; voice - | YT 219 at 7 days, avg 1:51 (35.1%), half gone 63s, 18% at the end; **browse 153 of 213**; 12 likes (5.5 per 100); covers his face, "I MADE AI SLOP" | too early | opens on other people's AI videos; -10 at 6s and -12 at 16s, before "I" (14s) and the number (18s); flat from the counted promise on (one video) |
+| 2026-11-25 | oktai short | `why-ai-videos-feel-fake` | no evidence | drawn 8/8, stock 0/8; reel, voice, bars; opener -; cover -; voice - | YT 4, TikTok 70 (posted 12-02, last of the six); "I Made Almost 90 AI Videos. This Is How They Sounded." | too early | - |
+| 2026-11-26 | oktai short | `why-ai-videos-feel-fake-chapters` (picture) | cut from the long form | chapter picture alone, cut from the long; the long's opener + "I know, because I made almost ninety" + "Mistake N of five" shared by all five, subject at ~9s; published 11-27 (`hbMAfRkgzxI`) | YT 29, 8.6s a view on 21, no curve; search 9 of 21; TikTok 593 | too early | - |
+| 2026-11-26 | oktai short | `why-ai-videos-feel-fake-chapters` (music) | cut from the long form | chapter music alone, cut from the long; the long's opener + "I know, because I made almost ninety" + "Mistake N of five" shared by all five, subject at ~9s; published 11-28 (`9sXI28k6-Xo`) | YT 49, **5.1s a view**, half gone 13.1s, opens 115% (replayed), -15 at 5.7s; search 28 of 46 ("ai meme songs"); TikTok 597 | too early | - |
+| 2026-11-26 | oktai short | `why-ai-videos-feel-fake-chapters` (first-seconds) | cut from the long form | chapter first-seconds alone, cut from the long; the long's opener + "I know, because I made almost ninety" + "Mistake N of five" shared by all five, subject at ~9s; published 11-29 (`70MA8pQNaKI`) | YT 13, 10.9s a view on 11, no curve; Shorts feed 9 of 11; TikTok 638 | too early | - |
+| 2026-11-26 | oktai short | `why-ai-videos-feel-fake-chapters` (template) | cut from the long form | chapter template alone, cut from the long; the long's opener + "I know, because I made almost ninety" + "Mistake N of five" shared by all five, subject at ~9s; published 11-30 (`KySNqIhZbxo`) | YT 36, no data yet; TikTok 630 | too early | - |
+| 2026-11-26 | oktai short | `why-ai-videos-feel-fake-chapters` (voice) | cut from the long form | chapter voice alone, cut from the long; the long's opener + "I know, because I made almost ninety" + "Mistake N of five" shared by all five, subject at ~9s; published 12-01 (`KHkZznWgrho`) | YT 49 in 1 day, no data yet; TikTok 209 | too early | - |
 | 2026-11-25 | tinnitus long | `green-noise-46-breathing-60min` | a named noise leads (E25: Brown 10.3, Fan 9.5, Pink 6.0, HF white 41 v... | drawn 0/1, stock 0/1; -; opener -; cover -; voice - | - | too early | - |
 | 2026-11-25 | tinnitus short | `green-noise-46-breathing-short` | no evidence | drawn 0/1, stock 0/1; -; opener -; cover -; voice - | - | too early | - |
 | 2026-11-26 | crypto long | `bitcoin-ponzi` | Austin Talks Money 'Bitcoin: Scam, Ponzi, or Something Bigger?' 4.0x (... | drawn 20/26, stock 7/26; post, grid, behind, stat, ponzi, peers, checklist; opener Search; cover vector; voice mia | - | too early | - |
 | 2026-11-26 | crypto short | `bitcoin-ponzi` | Austin Talks Money 'Bitcoin: Scam, Ponzi, or Something Bigger?' 4.0x (... | drawn 5/7, stock 2/7; ponzi; opener Split; cover vector; voice mia | - | too early | - |
-| 2026-11-29 | oktai short | `ai-audiobooks-six-steps` | The approved audiobook long form, condensed in the exact sequence requ... | drawn 22/24, stock 2/24; logos, ask, tiles, lesson, reel, book, steps, spotlight; opener -; cover text; voice - | - | too early | - |
+| 2026-11-29 | oktai short | `ai-audiobooks-six-steps` | The approved audiobook long form, condensed in the exact sequence requ... | drawn 22/24, stock 2/24; logos, ask, tiles, lesson, reel, book, steps, spotlight; opener -; cover text; voice - | YT private until its scheduled date (`HZKx1jeZhac`, 1:34, uploaded 11-29); not on TikTok | too early | - |
 | 2026-11-29 | crypto long | `lost-wallet` | Cyber Scrilla, Do You NEED a Cold Wallet? 327k, 16.3x; related wallet ... | drawn 7/20, stock 3/20; grid; opener Search; cover text; voice mia | YouTube public (EzRXeGDLaJ8); Facebook and Telegram live; site and app synced | too early | - |
 | 2026-11-29 | crypto short | `lost-wallet` | Cyber Scrilla, Do You NEED a Cold Wallet? 327k, 16.3x; related wallet ... | drawn 4/6, stock 0/6; steps; opener Search; cover text; voice mia | YouTube public (sTvV-fqaLYg); Instagram and Facebook live; TikTok finished by the editor | too early | - |
 | 2026-12-02 | tinnitus long | `crickets-21-breathing-60min` | 'crickets sounds for tinnitus' 2026-12-02: Treble Health 'Tinnitus Rel... | drawn 0/1, stock 0/1; -; opener -; cover session; voice - | - | too early | - |
 | 2026-12-02 | tinnitus short | `crickets-21-breathing-short` | 'crickets sounds for tinnitus' 2026-12-02: Treble Health 'Tinnitus Rel... | drawn 0/1, stock 0/1; -; opener -; cover session; voice - | - | too early | - |
+| 2026-11-28 | oktai long | `ai-audiobooks` | no evidence | drawn 67/71, stock 4/71; searchbar, steps, behind, ask, tiles, playtime, shelf, drop, say, lesson, logos, chat, book, distill, checklist, ratio, voice, bars, diff, spotlight, grid; opener -; cover -; voice - | YT 52 at 4 days, avg 1:14 (21.4%), **half gone 20.8s**; search 20 of 45 (3 on "roblox realistic graphics"), suggested 12; 6 likes (11.5 per 100) | too early | opens on the method it is against ("Take a popular book, let AI rewrite it"): -22 at 7s, -13 at 10s, before "I" (13s) - the second OktAI long to lose most before the I (two videos) |
+| 2026-11-28 | oktai short | `ai-audiobooks` | no evidence | drawn 9/9, stock 0/9; searchbar, steps, behind, shelf, distill, chat, drop, say; opener -; cover -; voice - | YT 61 in 1 day (fastest OktAI Short), no curve yet; TikTok 217 at 1 day | too early | - |

@@ -91,9 +91,10 @@ drone video by name.
 | `changes.md` | dated build-rule changes, newest first. Read before tagging: videos on either side of an entry are different cohorts |
 | `history/retired-experiments.md` | tests retired on 2026-11-12, kept for reference only |
 
-This folder is tracked in `~/Coding/video-edit-automation` (under
-`.claude/skills/`, symlinked from `~/.claude/skills`), so snapshots and ledger
-changes are committed like everything else.
+This folder lives in `~/Coding/video-edit-automation` (under
+`.claude/skills/`, symlinked from `~/.claude/skills`). `SKILL.md`,
+`videos.md` and `changes.md` are committed; `experiments.md` and
+`history/` are local working notes, git-ignored since 2026-11-19.
 
 ## Where a finding goes
 
@@ -205,7 +206,8 @@ when the run itself changes order or gains a step.
    yes**, and the user may take some and not others.
 8. **Apply, then commit.** Only files this run touched; the repo often has
    unrelated work in progress, so stage by path. Two commits: build docs,
-   tools and skills first, then the snapshot and ledger. Follow the commit
+   tools and skills first, then `videos.md` and `changes.md` (the
+   snapshot and `experiments.md` are not tracked). Follow the commit
    style already in `git log`.
 9. **Set the next run.** Keep the live tests at five or fewer: a test that
    reached its verdict becomes a rule or goes to
