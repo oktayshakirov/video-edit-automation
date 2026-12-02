@@ -74,11 +74,34 @@ him, and through it the books, the apps, the portfolio and work offers
 - **What is never done:** no change pushes toward a stranger's face, a
   synthetic voice or claims we cannot prove - those are the channel
   (plan, "The rules").
+- **No OktAI experiments yet** (the editor, 2026-12-02: "keep the
+  experiments for next round when the channel established itself a
+  little bit and we have more data"). Runs read, record and keep the
+  baseline growing; findings stay observations and Open checks. When the
+  editor opens OktAI testing, start from these candidates, written at the
+  first review (`history/oktai/2026-12-02.md`):
+  - **Open on "I" and our number** in the first two sentences - both long
+    forms lost the most before "I" (14-16s) and the number (16-18s).
+    Judged by % still watching at 30s (baseline 62% slop, ~39%
+    audiobooks); fail line: the next two both under 60%.
+  - **Test places of its own** - at most three, beside the article
+    channels' five, so OktAI never waits for a crypto or tinnitus slot.
+  - **A demand map**, `docs/video/demand/oktai.md`, seeded from the
+    plan's topic slate, so step 4 can extend it one branch a run.
 
 **The drone channel is out of the review** (the editor, 2026-11-10). Do not
 pull, count or report its views and analytics in a run, even when a drone
 experiment is open. Drone work is read only when the user asks about one
 drone video by name.
+
+**What drone is now (the editor, 2026-12-02), for when it comes back:**
+on YouTube and TikTok **every Short is a quote on screen** over drone
+footage - short, on trending music, made so the viewer watches it again
+(the loop). **One did almost 40k views on TikTok this way** (the editor's
+figure, not pulled). On YouTube the Shorts are **quotes of the day**; long
+forms are montages and rare. A detailed read of what works and what does
+not is planned for later - when it comes, it is its own group's run, never
+mixed into OktAI's or the article channels' numbers.
 
 ## Files
 

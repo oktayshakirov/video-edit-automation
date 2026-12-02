@@ -296,6 +296,14 @@ ranking and no winner.
 *Only when the user asks about a drone video by name - the drone channel is
 not part of any review or general audit since 2026-11-10.*
 
+- **The format since late 2026** (the editor, 2026-12-02): on YouTube and
+  TikTok every Short is a **quote on screen** over drone footage, short,
+  on **trending music**, built to be **replayed**. One reached **almost
+  40k views on TikTok** (his figure). YouTube Shorts are **quotes of the
+  day**; long forms are montages, rarely. Read a drone Short against that
+  format: the loop (a YouTube curve opening above 100%) and TikTok plays
+  are its numbers. A full what-works read is planned for later.
+
 - Focus is **2026-onwards drone videos**. Everything before 2026 is old, private and
   irrelevant — filter with `--since 2026-01-01`.
 - Long-form and Shorts are different products. Default to `--no-shorts` unless asked.
