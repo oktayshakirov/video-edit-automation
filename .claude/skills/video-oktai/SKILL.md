@@ -244,14 +244,19 @@ invent topic-specific visual ideas per video (step 4), not a generic list.
     Then clean up: test renders and previews, Desktop copies of recordings
     already in `~/Movies/OktAI/<name>/`, superseded takes, old report and
     edit sidecars, old screen renders - to the Trash via Finder, keeping
-    the take, the pickups and the finished videos. `<take>+pickups.mov` is
+    the take, the pickups and the finished videos until the upload. `<take>+pickups.mov` is
     made by the build and made again when missing, so it goes too. **Once
     everything is uploaded, the finished videos, captions and covers are
     deleted, not archived** (the editor, 2026-11-25: "once its uploaded we
     can just delete it"), with the upload copies (`.upload-tmp/`,
-    `upload/tiktok/`) and the cover's working files. What stays: the take,
-    the pickups, `upload/*.txt` and `youtube-ids.json`, and his face photos
-    in `~/Movies/OktAI/faces/`.
+    `upload/tiktok/`) and the cover's working files. **The recordings go
+    too** (2026-12-04: "we dont need to save the recordings, delete them
+    once the video is uploaded"): the take, the pickups and the `*-cam.mp4`
+    files, raw and graded, to the Trash - once every Short planned from
+    them is uploaded as well, since `from_long` cuts from the take. What
+    stays: `upload/*.txt` and `youtube-ids.json`, his face photos in
+    `~/Movies/OktAI/faces/`, and the `memes/` and `sfx/` libraries.
+
 ### Part 3 - title, covers, the free prompt, then publishing
 
 The order the first video went in (why-ai-videos-feel-fake, 2026-11-25).
