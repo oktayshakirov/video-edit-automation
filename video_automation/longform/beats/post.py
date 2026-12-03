@@ -89,6 +89,7 @@ def _words(text: str) -> list[tuple[str, bool]]:
 
 
 class Post(Beat):
+    DOTS = True       # draws `dot_grid` over its ground (`Beat.background`)
     ARRIVE = 0.75           # float-in and settle
     SWEEP = 0.85            # the highlighter across the marked run
     PUSH = 1.30             # the camera's push toward it

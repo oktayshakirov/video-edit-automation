@@ -306,9 +306,48 @@ def bulb(G, D, L):
     smooth(add(bpy.context.object, D))
 
 
+def gear(G, D, L):
+    """A cog, for a fix or a setting (2026-12-02, his note: "change the
+    analytics icon to working tool or gear")."""
+    rot = (math.radians(90), 0, 0)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.82, depth=0.34, vertices=96, rotation=rot)
+    smooth(add(bpy.context.object, G), 0.03, 3)
+    for i in range(10):
+        a = 2 * math.pi * i / 10
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(0.95 * math.cos(a), 0, 0.95 * math.sin(a)),
+                                        rotation=(0, -a, 0))
+        tooth = bpy.context.object
+        tooth.scale = (0.34, 0.34, 0.3)
+        smooth(add(tooth, G), 0.04, 3)
+    # The hub: a dark socket with a ring round it, on both faces.
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.3, depth=0.38, vertices=48, rotation=rot)
+    smooth(add(bpy.context.object, D))
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.48, minor_radius=0.045, rotation=rot,
+                                     location=(0, -0.18, 0))
+    smooth(add(bpy.context.object, D))
+
+
+def magnifier(G, D, L):
+    """A magnifying glass, for checking (2026-12-02: "something that fits"
+    "a clear way to check")."""
+    rot = (math.radians(90), 0, 0)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.72, minor_radius=0.12, rotation=rot,
+                                     location=(-0.25, 0, 0.3), major_segments=96)
+    smooth(add(bpy.context.object, G))
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.66, depth=0.06, vertices=96, rotation=rot,
+                                        location=(-0.25, 0, 0.3))
+    glass = smooth(bpy.context.object)
+    add(glass, mat("lens", (0.75, 0.85, 1.0), rough=0.04, emit=0.25))
+    tube([(0.3, 0, -0.25), (1.05, 0, -1.0)], 0.14, D, "handle")
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.15, minor_radius=0.05,
+                                     rotation=(0, math.radians(45), 0), location=(0.36, 0, -0.31))
+    smooth(add(bpy.context.object, G))
+
+
 OBJECTS = {"microphone": microphone, "headphones": headphones, "coin": coin,
            "padlock": padlock, "clapper": clapper, "note": note, "play": play,
-           "chart": chart, "wave": wave, "bulb": bulb}
+           "chart": chart, "wave": wave, "bulb": bulb, "gear": gear,
+           "magnifier": magnifier}
 
 
 def main():

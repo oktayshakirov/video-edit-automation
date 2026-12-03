@@ -49,6 +49,7 @@ XF = {
     "wipe": 0.40,
     "punch": 0.26,
     "static": 0.32,
+    "drop": 0.40,
 }
 
 # The sound each move wants under it, and how far ahead of the cut it fires.
@@ -64,6 +65,7 @@ CUES = {
     "flash": ("hook_pop", -0.04),
     "wipe": ("hook_swish", -0.08),
     "punch": ("impact", -0.03),
+    "drop": ("whoosh", -0.08),
 }
 
 
@@ -280,6 +282,18 @@ def _static(out: Image.Image, inc: Image.Image, p: float, frame) -> Image.Image:
     return Image.fromarray(np.clip(mix, 0, 255).astype(np.uint8))
 
 
+def _drop(out: Image.Image, inc: Image.Image, p: float, frame) -> Image.Image:
+    """The next screen comes down from the top and pushes this one out the
+    bottom (2026-12-03, his note: "show the next one with transition sfx and
+    animation coming from top")."""
+    e = _smooth(p)
+    dy = int(round(frame.h * e))
+    canvas = Image.new("RGB", frame.size, (0, 0, 0))
+    canvas.paste(out, (0, dy))
+    canvas.paste(inc, (0, dy - frame.h))
+    return canvas
+
+
 _MODES = {
     "push": _push,
     "whip": _whip,
@@ -288,6 +302,7 @@ _MODES = {
     "wipe": _wipe,
     "punch": _punch,
     "static": _static,
+    "drop": _drop,
 }
 
 # The moves that paint in the brand's accent rather than in white.
@@ -331,6 +346,28 @@ def cues(shots) -> list[tuple[float, str]]:
         at = s.start + s.hold - xf + lead
         if at > 0:
             out.append((at, kind))
+    return out
+
+
+def push_cues(shots, kind: str = "swish_soft") -> list[tuple[float, str]]:
+    """A soft swish under every plain push - the cuts `cues` leaves silent.
+
+    OktAI only (2026-12-01, the editor: "use a lot of sfx in a lot of
+    movements, transitions and effects ... without overdoing it", with Sanji
+    Nai-Chien's edits as the model - every move there has a sound). Quiet
+    (`sfx.swish_soft`), and never closer than 1.2 s to the last one.
+    """
+    out, last = [], -9.0
+    for s in shots[:-1]:
+        if s.transition not in (None, "push"):
+            continue
+        xf = XF["push"] if s.xfade is None else s.xfade
+        if xf <= 0:
+            continue
+        at = s.start + s.hold - xf - 0.06
+        if at > 0.5 and at - last >= 1.2:
+            out.append((at, kind))
+            last = at
     return out
 
 

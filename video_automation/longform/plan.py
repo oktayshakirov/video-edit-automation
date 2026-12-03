@@ -184,6 +184,19 @@ def lay_out(sections: list[Section], shots: list[Shot],
         a.hold = max(a.hold, b.start - a.start)
     shots[-1].hold = max(shots[-1].hold, total - shots[-1].start)
 
+    # **A screen may arrive before its line** (`Shot.lead_in`, seconds;
+    # 2026-12-02, his note after the meme: "add 1 sec break again after this
+    # screen ... we need to make sure we don't go too fast"). The pause
+    # before the line then shows the next screen, settled, instead of the
+    # last one running on.
+    for a, b in zip(shots, shots[1:]):
+        early = float(getattr(b, "lead_in", 0) or 0)
+        if early > 0:
+            new = max(a.start + 0.5, b.start - early)
+            b.hold += b.start - new
+            b.start = new
+            a.hold = new - a.start
+
     # **Cut between drawn beats, dissolve between photographs.** Two type layers
     # cross-fading through each other reads as a rendering fault rather than a
     # transition — plainly visible on the first build, where a pull quote
@@ -239,6 +252,9 @@ def reveal_times(shot: Shot, starts: list[float], count: int) -> None:
         first = starts[0]
         end = shot.start + shot.hold - 0.6 if shot.hold else starts[-1] + 2.0
         step = max(0.22, min(0.50, (end - first) / count))
+        # A shot may set its own pace (`Shot.step`, 2026-12-02: "add a short
+        # pause before showing the second note").
+        step = float(getattr(shot, "step", None) or step)
         shot.reveals = [first + step * k for k in range(count)]
 
 

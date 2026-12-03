@@ -77,6 +77,7 @@ def _render_long(sections: list[Section], out: Path, workdir: Path,
                 music_lufs: float | None = None,
                 # Up for the opening seconds and each chapter's way in.
                 music_swell: bool = False,
+                push_sound: bool = False,
                 callouts: set[str] | None = None,
                 # Every line burned at the bottom, in this colour (RGB): the
                 # yellow subtitles some YouTubers use (OktAI, the editor's
@@ -394,6 +395,8 @@ def _render_long(sections: list[Section], out: Path, workdir: Path,
         track = sfx.mix(track, workdir / "track-sfx.wav",
                         _cues(shots, total)
                         + transitions.cues(shots)
+                        + (transitions.push_cues(shots) if brand.name == "oktai"
+                           and push_sound else [])
                         + [c for h in hook_ov for c in h.cues()]
                         + [c for o in title_ov + end_ov + tv_ov + emph_ov
                            for c in o.cues()],
@@ -870,13 +873,17 @@ def _cues(shots, total: float) -> list[tuple[float, str]]:
             pass                     # in `extra_cues`, below
         elif sh.graphic == "chat":
             from .beats.story import Chat
-            cues += [(t, "drop") for t in
-                     Chat.times(sh.reveals, sh.start, sh.hold, len(sh.payload[0]))]
+            own = getattr(sh, "sounds", None) or []
+            cues += [(t, own[k] if k < len(own) and own[k] else "drop") for k, t in enumerate(
+                     Chat.times(sh.reveals, sh.start, sh.hold, len(sh.payload[0])))]
         elif sh.graphic in ("steps", "logos", "tiles", "ratio", "grid"):
             # A tile or a step set down (the editor, 2026-11-23: "when we
-            # drop each step, add sfx which fits the reveal").
-            for t in (sh.reveals or [])[:8]:
-                cues.append((t, "drop"))
+            # drop each step, add sfx which fits the reveal"). A shot may
+            # name its own sound per item (`sh.sounds`, 2026-12-02: the
+            # trash when he says "empty the trash").
+            own = getattr(sh, "sounds", None) or []
+            for k, t in enumerate((sh.reveals or [])[:8]):
+                cues.append((t, own[k] if k < len(own) and own[k] else "drop"))
         elif sh.graphic == "shelf":
             # The sealed cards set down, then a soft whoosh per card turning.
             from .beats.story import Shelf
@@ -908,7 +915,10 @@ def _cues(shots, total: float) -> list[tuple[float, str]]:
             cues += typewriter.cues(q, [sh.start + x for x in
                                         typewriter.schedule(q, Searchbar.TYPE_AT)])
         elif sh.graphic == "ask":
-            cues.append(((sh.reveals or [sh.start])[0], "pop"))
+            cues.append((min((sh.reveals or [sh.start])[0], sh.start + 0.15), "pop"))
+        elif sh.graphic == "scene":
+            from .beats.scene import Scene
+            cues += Scene.clock(sh.payload, sh.reveals, sh.start, sh.hold).cues()
         elif sh.graphic in ("checklist", "compare", "stat", "quote",
                             "callout", "replicate", "pool"):
             for t in (sh.reveals or [])[:8]:

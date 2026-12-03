@@ -385,6 +385,13 @@ class Recording:
     # - there are no hands on screen, 2026-11-23). The sentence keeps what
     # he said as its spoken half, so it still matches; its caption drops it.
     drops: list = field(default_factory=list)
+    # Words said again on their own, put into the line they belong to:
+    # `Patch`es, laid over the take (2026-12-03: "I add new recording for the
+    # words 'and downloads' ... because I don't like how I pronounce it").
+    patches: list = field(default_factory=list)
+    # Trim every line to where he really starts and stops speaking, so the
+    # pause between two lines is the script's and nothing more (`_snug`).
+    tight: bool = False
     # Where lines read again or added after the take begin, when they are
     # joined on its end (`oktai.recording`): a good read there wins.
     pickups_from: float | None = None
@@ -1635,6 +1642,92 @@ def _tighten(audio: np.ndarray, spans, longer: float, keep: float):
     return parts
 
 
+SNUG_OVER = 26        # dB over the room: his voice, not a breath
+SNUG_PRE = 0.12       # kept before it - a soft "f" or "h" starts under it
+SNUG_POST = 0.20      # ...and after, for a last "s"
+SNUG_MIN = 0.12       # less than this to gain leaves a line as it is
+
+
+def _snug(audio: np.ndarray, spans: list, joined: list, sr: int = SR) -> None:
+    """Move every line's edges in to its speech, in place.
+
+    **Why (2026-12-03, clean-storage):** four reviews in a row said "reduce
+    the gap" on lines whose written gap was already 0.15 s. At 1:38 the script
+    said 0.15 and 1.2 s was heard: two lines read in one take keep the pause
+    as read (`_bounds`), and a take can start 0.65 s before its first word.
+    Edges only ever move inward, and never past the margins above. A line
+    joined to the one before it with a real pause between them is parted
+    from it, so the script's gap takes the pause's place; two lines read
+    straight through stay joined."""
+    hop = sr // 100
+    n = len(audio) // hop
+    db = 10 * np.log10((audio[:n * hop].reshape(n, hop) ** 2).mean(axis=1) + 1e-12)
+    voiced = (db - _floor_db(audio)) > SNUG_OVER
+    # A click is not speech: three voiced frames out of five.
+    solid = np.convolve(voiced.astype(int), np.ones(5, int), mode="same") >= 3
+    solid &= voiced
+    moved = []
+    for s in spans:
+        a, b = int(s[0] * 100), min(n, int(s[1] * 100) + 1)
+        hit = np.flatnonzero(solid[a:b])
+        if not len(hit):
+            moved.append((0.0, 0.0))
+            continue
+        na = max(s[0], (a + hit[0]) / 100 - SNUG_PRE)
+        nb = min(s[1], (a + hit[-1] + 1) / 100 + SNUG_POST)
+        head, tail = na - s[0], s[1] - nb
+        if head >= SNUG_MIN:
+            s[0] = float(na)          # not a numpy one: Pillow chokes on it
+        if tail >= SNUG_MIN:
+            s[1] = float(nb)
+        moved.append((head if head >= SNUG_MIN else 0.0, tail if tail >= SNUG_MIN else 0.0))
+    for i in range(1, len(spans)):
+        if joined[i] and moved[i - 1][1] + moved[i][0] >= SNUG_MIN:
+            joined[i] = False
+
+
+@dataclass
+class Patch:
+    """A few words from another recording, over the same words in the take.
+
+    `at`: the source second they start at. `file`, `start`, `end`: the words
+    in their own recording. `speed`: a phrase read on its own is slower than
+    inside a sentence. `until`: the source second the old words are over - the
+    rest up to there is silenced. Pin the line to end after the new words
+    (`pins`): its own end was the old ones'."""
+    at: float
+    file: Path
+    start: float
+    end: float
+    speed: float = 1.0
+    until: float | None = None
+
+
+def _patch(src: np.ndarray, p: Patch, sr: int = SR) -> np.ndarray:
+    new = load_audio(Path(p.file).expanduser())
+    # Shaped and levelled on the whole of its recording, then cut out: two
+    # words are too short to measure a voice on.
+    shaped = match_pickups(np.concatenate([src, new]), len(src) / sr)[len(src):]
+    clip = shaped[int(p.start * sr):int(p.end * sr)]
+    if abs(p.speed - 1.0) > 1e-3:
+        clip = np.frombuffer(subprocess.run(
+            ["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-",
+             "-af", f"atempo={p.speed:.4f}", "-f", "f32le", "-"],
+            input=clip.astype(np.float32).tobytes(), check=True,
+            capture_output=True).stdout, np.float32).copy()
+    out = src.copy()
+    a = int(p.at * sr)
+    end = max(a + len(clip), int((p.until or 0) * sr))
+    bed = _tone(room_tone(src, sr=sr), end - a).astype(out.dtype)
+    bed[:len(clip)] = _fade(clip.copy())
+    k = int(0.008 * sr)
+    ramp = np.linspace(0, 1, k, dtype=np.float32)
+    bed[:k] = out[a:a + k] * (1 - ramp) + bed[:k] * ramp
+    out[a:end] = bed
+    print(f"recorded: patched {p.at:.2f}s with {len(clip) / sr:.2f}s of {Path(p.file).name}")
+    return out
+
+
 def _assemble(audio, spans, joined, gaps, tail, parts=None):
     tone = room_tone(audio)
     parts = parts or [[tuple(s)] for s in spans]
@@ -1933,9 +2026,17 @@ def build_narration_recorded(sentences, workdir: Path, rec: Recording,
         joined[i] = False
         if i + 1 < len(joined):
             joined[i + 1] = False
+    if rec.tight:
+        # On the take with its new words in, or their end would be trimmed.
+        heard = audio
+        for pt in rec.patches:
+            heard = _patch(heard, pt)
+        _snug(heard, spans, joined)
     # The pauses carried breaths and clicks: room tone between the words,
     # then the stumbles inside a take cut out (`clean_gaps`, `_junk`).
     src = clean_gaps(audio, words) if rec.gaps_clean else audio
+    for pt in rec.patches:
+        src = _patch(src, pt)
     # The pickups shaped to the take *after* the gaps are cleaned, on the
     # cleaned audio: every decision before it - the edges, which hiss is a
     # word's "s" and which is a breath - is made on the recording as it was.

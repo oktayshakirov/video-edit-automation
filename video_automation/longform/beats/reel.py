@@ -232,6 +232,7 @@ def dot_grid(out: Image.Image, cam: float, zoom: float, brand, frame) -> None:
 
 
 class Reel(Beat):
+    DOTS = True       # draws `dot_grid` over its ground (`Beat.background`)
     TRAVEL = 0.62           # one card to the next
     LEAD = 0.10             # the travel starts just before the word
     PULL = 0.10             # how far the camera pulls back mid-travel

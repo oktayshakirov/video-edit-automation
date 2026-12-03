@@ -454,6 +454,12 @@ LEVELS = {
     # The file sounds, peak-normalised before these apply.
     "chapter_riser": 0.70, "title_intro": 0.80, "title_flashback": 0.70,
     "notification": 0.55, "tv_off": 0.55,
+    # Raised 2026-12-02 after his review: the error, the trash, his pop and
+    # the fart were under his voice and the bed ("make the windows error sfx
+    # louder", "the trash bin a bit louder, also the pop", "can't hear it").
+    "windows_error": 0.85, "trash": 1.25, "success": 0.45,
+    "fail_reaction": 0.70, "pop_oktai": 0.85, "fart": 1.80, "hell_violin": 1.30,
+    "explosion": 0.55, "message_sent": 0.70, "clock_ticks": 1.75,
     # The special cuts: heard, but under the voice - they mark a cut, they
     # do not interrupt the sentence on either side of it.
     "tv_static": 0.42, "tv_static_soft": 0.30, "glitch_cut": 0.32,
@@ -608,6 +614,28 @@ FILE_SFX = {
     # beeps from 0.02s (2026-11-24: "replace the wrong sfx with the one I
     # attach"), in place of the synthesized `verdict_wrong`.
     "verdict_wrong": ("verdict-wrong.mp3", 0.02, "cross"),
+    # His own kit for OktAI (2026-12-02, sent with the clean-storage review):
+    # the OS error for a full disk, paper into a bin, a success chime, a
+    # "fail" sting, his pop for an element landing (the synthesized `pop`
+    # stays for other reveals - "sometimes use the old one"), a fart for a
+    # number that came back, and a horror violin under a meme that shakes.
+    # Anchors are each file's measured hit; licensed like the rest, out of git.
+    "windows_error": ("windows-error.mp3", 0.60, "cross"),
+    "trash": ("trash.mp3", 0.16, "drop"),
+    "success": ("success.mp3", 0.10, "verdict_right"),
+    "fail_reaction": ("fail-reaction.mp3", 0.19, "impact"),
+    "pop_oktai": ("pop-oktai.mp3", 0.19, "pop"),
+    "fart": ("fart.mp3", 0.26, "thud"),
+    "hell_violin": ("hell-violin.mp3", 0.12, "tension"),
+    # The green-screen explosion's own sound (2026-12-02: "lower the video
+    # sound a bit, but use it"), its bang at 0.2 s.
+    "explosion": ("explosion.mp3", 0.20, "impact"),
+    # A chat message going out (his, 2026-12-03: "use the message sent sfx
+    # when I write in the chat to Claude. Also when Claude answers").
+    "message_sent": ("message-sent.mp3", 0.14, "pop"),
+    # Two seconds of his ticking clock, faded (2026-12-03: "replace the
+    # ticking clock sfx with the one I attached") - time passing.
+    "clock_ticks": ("clock-ticks.mp3", 0.05, "clock"),
 }
 
 # Anchors for the synthesized sounds that do not start on their moment.
@@ -825,7 +853,13 @@ def pop(sr: int = SR, dur: float = 0.16) -> np.ndarray:
 
 from . import samples as _samples
 
+def swish_soft(sr: int = SR) -> np.ndarray:
+    """A short, quiet air swish for a plain push (`transitions.push_cues`)."""
+    return 0.45 * whoosh(sr, dur=0.40)
+
+
 _MAKERS_EXTRA = {"sweep": sweep, "drop": drop, "count": count,
+                 "swish_soft": swish_soft,
                  "pop": pop, "thud": card_drop,
                  **{f"key{i}": (lambda sr, i=i: key(sr, variant=i))
                     for i in range(4)},
@@ -856,7 +890,9 @@ LEVELS.update({"sample_ringing": 0.45, "sample_hissing": 0.60,
 KITS = {
     "crypto": {},                       # the shipped sound, unchanged
     # A list item is a pop on OktAI, heard over his voice (`pop`).
-    "oktai": {"drop": "pop"},
+    # His own pop since 2026-12-02 (`pop_oktai`); a beat that asks for
+    # "pop" by name still gets the synthesized one, for a different reveal.
+    "oktai": {"drop": "pop_oktai"},
     "tinnitus": {
         "impact": "loop_close",
         # **No high tension riser for this audience.** A sustained, rising

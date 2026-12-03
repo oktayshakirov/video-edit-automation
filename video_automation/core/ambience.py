@@ -45,8 +45,10 @@ BED_GAIN = {"digital": 0.55}
 KEYWORDS = [
     ("rain", "rain"), ("storm", "rain"),
     ("server", "servers"), ("data-center", "servers"),
-    ("office", "office"), ("desk", "office"), ("laptop", "office"),
-    ("keyboard", "office"),
+    # Not "laptop", "keyboard" or "desk" since 2026-12-02 (his review:
+    # "a laptop doesn't need white noise ... we often add irrelevant bg
+    # sound to clips"): a laptop on a desk is not a place, it is a thing.
+    ("office", "office"),
     ("traffic", "city"), ("street", "city"), ("city", "city"),
 ]
 

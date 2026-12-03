@@ -262,7 +262,17 @@ class Beat:
         background declared still renders.
         """
         fr = self.frame
-        if self.ground == "grid" and self.back is None:
+        from ...core import road
+        # A beat on its own dotted table (the chapter reel, a post card)
+        # takes black and a faint glow on a road brand, not the road under
+        # the dots (2026-12-02, his note: "just leave black empty space ...
+        # maybe leave the glow only").
+        if self.DOTS and self.brand.backdrop in road.ROADS and self.back is None:
+            return Image.fromarray(road.glow_ground(fr.w, fr.h))
+        # A brand on the road (OktAI since 2026-12-02) has it under the
+        # explaining beats too: the ruled sheet and the road are one idea.
+        if self.ground == "grid" and self.back is None \
+                and self.brand.backdrop not in road.ROADS:
             return Image.fromarray(grid_ground(fr.w, fr.h, self.at(f),
                                                self.brand.ground_tint
                                                or self.brand.primary))
@@ -364,6 +374,9 @@ class Beat:
 
     def content(self, out: Image.Image, f: float) -> None:
         raise NotImplementedError
+
+    # A beat that draws `reel.dot_grid` over its ground (see `background`).
+    DOTS = False
 
     # Beats that fill the right column with an abstract emblem when they have
     # no photograph. A checklist or a comparison already spans the frame; a

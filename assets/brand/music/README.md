@@ -52,3 +52,12 @@ drums, round bass), its steady middle (23.5-83.5 s of the 90 s render) with
 the end crossfaded into the start over 3 s, so it loops with no seam. It
 plays 6 dB under the other channels' bed (`oktai.MUSIC_LUFS`). The ambient
 and acoustic candidates rendered beside it are in that project folder.
+
+## oktai-bed-pads (2026-12-01)
+
+| file | where it came from | length |
+| --- | --- | --- |
+| `oktai-bed-pads.wav` | rendered locally with ACE-Step 1.5 (`create-song-automation/projects/oktai-bed-pads.md`, seed 3102, MIT - ours) | looped |
+
+Slow warm pads, no drums, no melody - his pick of three for clean-storage,
+where most moves carry their own sound.

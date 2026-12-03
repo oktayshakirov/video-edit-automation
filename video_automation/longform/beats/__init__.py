@@ -94,6 +94,7 @@ from .post import Post
 from .reel import Reel
 from .spotlight import Spotlight
 from .wide import Grid, Logos, Pool, Replicate, Split, Steps
+from .scene import Scene, count as _scene_count
 
 # Re-exported on purpose: `from .beats import Checklist, _font, item_count`
 # meant this before the split and has to keep meaning it. `__all__` is what
@@ -108,7 +109,7 @@ __all__ = [
     "Spotlight", "BlindSign", "Shares", "Sweep", "Mnemonic", "Stake",
     "Behind", "Pile", "Lookalike", "Airgap", "Relay", "Breach", "Reserve", "Ponzi", "Peers", "Honeypot",
     "Tiers", "Voice", "Wall", "Phones", "Book", "Distill", "Diff",
-    "Ask", "Playtime", "Shelf", "Drop", "Chat", "Tiles", "Ratio", "Say", "Searchbar",
+    "Scene", "Ask", "Playtime", "Shelf", "Drop", "Chat", "Tiles", "Ratio", "Say", "Searchbar",
     "DRAW", "POP", "RISE",
 ]
 
@@ -172,6 +173,7 @@ BEATS = {
     "ratio": Ratio,
     "say": Say,
     "searchbar": Searchbar,
+    "scene": Scene,
 }
 
 # How many things a beat reveals, which is what its `reveals` list has to be as
@@ -278,6 +280,8 @@ _COUNT = {
     # One phrase per caption.
     "say": lambda p: len(p[0]),
     "searchbar": lambda p: 1,
+    # As many captions as the scene says it reads (`beats.scene`).
+    "scene": _scene_count,
 }
 
 

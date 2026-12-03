@@ -247,6 +247,241 @@ distance and gain as the take - his were another room, 3 dB boomier.
 - **No same cut-out twice** in one video: the close calls back the
   opener's shortcut, marked, instead.
 
+**From clean-storage (2026-12-01), his brief and Sanji Nai-Chien's channel
+as the model ("I like the thumbnail, editing, the facecam, the style"):**
+
+- **The round camera**: `build_long(..., cam={"round_": 260, "sound": True})`
+  - a small circle with a white ring (`facecam.ROUND_RING`), head and
+  shoulders, bottom right (9:16: bottom centre, 300). His words: "a bit
+  smaller than usual, to not be able to see much from the details" - the
+  face is for trust, not for the room. It pops in from its centre with a
+  soft `pop` and leaves with a short swish (`sound`).
+- **A sound under every move, quietly** ("a lot of sfx in a lot of
+  movements, transitions and effects without overdoing it"):
+  `push_sound=True` lays `sfx.swish_soft` under every plain push
+  (`transitions.push_cues`, at most one per 1.2 s), on top of the beats'
+  own pops, ticks and verdicts.
+- **The music is his pick per video, from three renders.** He asked for
+  "lofi or some pads" and three examples before the edit: render three 90 s
+  ACE-Step beds (`create-song-automation/projects/oktai-bed-*.md`), send
+  the MP3s, no video samples ("no need to render samples just give me the
+  audios"). clean-storage: soft pads, looped as `oktai-bed-pads.wav`.
+- **Terminal screens show only their lines**: one take per point - `df`
+  alone for the free space, `du` alone for Archives, the scan's own
+  sub-section for the rest - in a 960x540 page at `zoom=1.0`, long lines
+  wrapped. The first cut put the whole scan in a 1300 px page: the type
+  was tiny, the auto-zoom chose comment lines and cut paths on the right.
+- **A real run is pasted, not retyped, and private names stay out**: the
+  scan's output is saved in the project folder and read by the script;
+  two emulators named after other people's projects were left out by
+  naming the four shown in the command itself.
+- **`scan.sh`'s `du -sh ~/Library` can hang** (no CPU for minutes - a
+  protected or iCloud folder): run the script without the TOP-LEVEL block;
+  no screen uses it.
+
+**From his review of clean-storage's first cut (2026-12-02):**
+
+- **A "show what we built" video stays short.** "Its okay to make longer
+  videos but not for this topic ... there is no tutorial or anything they
+  have to wait for." 6:04 went to 3:52 by cutting asides for other
+  audiences (the video editor, the photographer, Windows), caveats a
+  tutorial would need (permissions, the sandbox trap, du vs df) and lines
+  that say again what a later chapter shows. Ask of every line in Part 1:
+  does the viewer of *this* video need it? A cut of a finished render is
+  `ffmpeg` by caption times (from the start of the struck caption to the
+  start of the next kept one, 15 ms fades); then the lines leave the script.
+- **The ground is a road** (`core/road.py`, `OKTAI.backdrop="oktai-road"`):
+  his reference's endless grid floor that bends, dim grey on black, the
+  camera moving forward. It replaces the night sky and the flat ruled
+  sheet (`ground="grid"` draws the road on this brand).
+- **A screen he describes is a `scene`** (`beats/scene.py`): layers placed
+  and timed by hand - GIFs, pictures, typed text, tilted gold pills, a red
+  badge, speech bubbles, flying files, tall numbered cards, an arrow - each
+  on a caption (`("r", k, off)`) with its own sound. One beat for all of
+  them, rather than a beat per screen; `v` holds a Short's layout.
+- **His sound kit** (`sfx.FILE_SFX`, files in `assets/brand/sfx`, out of
+  git): `windows_error` for a full disk (the alerts land on its hit),
+  `trash`, `success`, `fail_reaction`, `fart`, `hell_violin`, and his pop
+  `pop_oktai` - the OktAI default for an element landing (`KITS["oktai"]`).
+  The synthesized `pop` stays for other reveals ("sometimes use the old
+  one"). A list item can name its own sound: `steps(..., sounds=[None,
+  "trash", "success"])`.
+- **No place-sound under a laptop** (`ambience.KEYWORDS`): "a laptop doesn't
+  need white noise ... we often add irrelevant bg sound to clips". Laptop,
+  keyboard and desk folders no longer get the office bed.
+- **The first word of a line must be whole.** "You" and "I'm" lost their
+  starts (Whisper heard "am"): a first word heard wrong in the report is a
+  clipped onset - look at the level before the take's start and pin the
+  line from the word's real onset. A line ending on a deep breath before
+  the next is pinned to end after its last word.
+- **The camera stays through the opening lines** he chooses ("until 'huge
+  files you don't know'"): a `FACE` entry on the second line merges with
+  the hook.
+- **The prompt is promised once, at the start, and shown at the end** - not
+  said again before the end card.
+- **The lens of `ask` is 1.5x the type**, so a letter fits inside it.
+
+**From his second review of clean-storage (2026-12-02):**
+
+- **Never too fast.** "Some screens show the last element or animation
+  exactly before the transition." The last thing on a screen lands at least
+  about a second before the cut; a moment that needs to sink in (the opener's
+  alerts, a meme) gets a written break after it (`Pause`). A break may show
+  the *next* screen settled before its line: `Shot.lead_in` (seconds) starts
+  a shot early, in both engines.
+- **Pop-ups one at a time**: about half a second apart, each with its own
+  sound (`windows_error` on each alert), and what they replace gone on the
+  first one (`"exit": "cut"`), not fading behind it.
+- **The road follows its path** (`core/road.py`): the camera sits on the
+  road and turns with it, so only the bends ahead curve - it no longer
+  slides sideways. Black above the horizon, no glow; slightly bigger
+  squares. **A beat with its own dotted table (`reel`, `post`) has no road
+  under it** - black and the faint glow only (`Beat.DOTS`,
+  `road.glow_ground`). His words: "remember this setting".
+- **The camera to the end of its line, and to the side when the picture
+  needs it**: `hook` is the caption ending nearest that second, so a hook
+  of 3.0 dropped "not enough storage" - set it past the line's last caption.
+  A `FACE` entry's third item moves it for that line ("bl": "for the second
+  screen move the facecam to the left just for this one"). A line that
+  turns to a new thought gets no camera ("New files..." - the entry ends
+  before it).
+- **Breaths, mouth clicks and long silences go, the words stay.** Measure
+  the level and the 3.5-8 kHz hiss around the spot (10 ms frames): a breath
+  sits 20-25 dB over the room, which `clean_gaps` takes for a word's onset
+  and keeps - cut it with `drops=[(a, b)]` between the last word's tail and
+  the next word's onset. A click before a line's first word: pin the line
+  from the word's real onset. Two halves of one line read with a long
+  silence ("...for a while. But it grows back") are made one by a drop that
+  leaves ~0.2 s. A line's last word keeps its tail ("storage" runs 0.1 s
+  past Whisper's end - pin to the end of the fricative, not of the voicing).
+- **His sounds are heard over his voice**: levels raised for
+  `windows_error`, `trash`, `pop_oktai`, `fart`; a meme's sting is checked
+  against the voice's level, not by eye.
+- **Talk between him and Claude is a chat or a cartoon**, not a terminal:
+  the `chat` beat with his memoji and Claude's mark, a little funny and true
+  to the run ("just delete everything big" - "everything big includes your
+  released apps"). Speech bubbles sit above their speaker, tail down to
+  them; the answer starts "I found...". A GIF on the screen leaves (`"exit":
+  "pop"`) when the talk starts, and the talk is in the middle.
+- **No card three times**: a `lesson` card repeated through a chapter is
+  replaced by a screen of its own for the line; its corner object fits the
+  line - a gear for a fix, a magnifier for checking (`emblem3d`: `gear`,
+  `magnifier`, added for this).
+- **A stock clip that holds a line to read** (a "Slower next build" stamp)
+  gets a second more after the line.
+**From his third review of clean-storage (2026-12-03):**
+
+- **One thought, no gap.** Pauses inside a line read as one ("After the
+  scan, [0.3 s] the skill sorts", "frees space. [0.5 s] But the next build",
+  "really gone. [1.3 s] And it compares") are cut with `drops`, leaving
+  ~0.15 s; the written gaps between sentences of one argument are 0.15-0.3 s.
+  "Gaps are okay when a section finishes" - a lesson card, a chapter's end.
+  Find them by word times and level (`transcribe_spans` + 10 ms dB), cut
+  from the last loud frame of the word before to the onset after.
+- **Show the screen being named**: "storage settings" gets the settings
+  window, slid in (`"enter": "from_top"`) over the clip's empty corner and
+  gone with the clip (`Overlay(until=...)`); a terminal that shows little is
+  replaced by the real window (his storage settings, cut out of its
+  desktop, kept in the project's folder).
+- **Time passing has a sound**: a clock ticking (`clock`, the quiz's tick)
+  from the end of "now you have enough room" under "A few weeks later...",
+  which is typed and held before the alerts (`lead_in`) - the alerts on
+  "the warning is back", the badge saying what they say.
+- **Speech bubbles are placed by their tail** (`"tip": (x, y)`): the tip
+  sits just over the speaker however long the line, so it never points into
+  the space between them. A chat message - his or Claude's - is sent with
+  `message_sent`; the avatar's own entrance keeps the pop.
+- **A meme lands on its word and leaves with the screen**: "every build",
+  the violin with it, a smaller earthquake (`shake=(0, 14)`); the screen
+  under it blurred; it leaves down with a `drop` transition into the next
+  screen (`transitions` "drop", the next screen from the top) - never a
+  flash of the screen under it after it ends. The explosion gets the violin
+  too. **A transition between two drawn beats needs `xfade` set on the
+  outgoing shot**: the planner cuts between drawn beats by default
+  (`plan.lay_out`), and the first build's "drop" never played.
+- **A sound that is not good is replaced, not kept for variety**: the fart
+  went back to the pop.
+- **The last screen lists what the video found**: on "your storage" the
+  alert, then the problems in plain words (Derived Data, Gradle cache,
+  node_modules...), then "Guessing what to delete" struck out - not a
+  lesson card a third time.
+- **In a Short, a stock clip sits in a window** (`"kind": "video",
+  "window": True`, decoded small) rather than cropped to 9:16; a meme that
+  would cover a beat sits under it; cards sit in the middle of the frame.
+**From his fourth review of clean-storage (2026-12-03):**
+
+- **Measure the silence the viewer hears, not the gap in the script**:
+  `tools/voice_gaps.py <edl> <srt>` lists every one over 0.3 s in the finished
+  video's seconds. Four reviews asked to "reduce the gap" on lines written at
+  0.15 s: two lines read in one take kept their natural pause (1.2 s), and a
+  take could start 0.65 s before its first word. OktAI builds now trim every
+  line to his speech (`Recording.tight`, `recorded._snug`), so the written gap
+  is the gap. A plain gap is capped at 0.40 s; only `Pause(x)` or 1.0 s and up
+  is kept as written - a 0.9 was 0.4.
+- **Check the voice before the render**: `tools/voice_only.py <name>` cuts and
+  times his voice alone in a minute and lists the gaps - a gap, pin, drop or
+  patch is settled there, not in a 15-minute render. `TARGET_WPM` is 219 now:
+  with the silences trimmed his pace measures higher, and 205 gave 1.07x.
+- **A few words said again go into their line** (`Patch`, `PATCHES`): his
+  clip, shaped and levelled to the take, sped up to the sentence's pace (a
+  phrase read alone is slower), the line pinned to its new end. Try a few
+  start points by transcription - 0.03 s decided "folder" or "folders".
+- **What sits on a clip leaves with the clip**: a screen change is a push
+  over the last 0.34 s, so an `Overlay` on it takes `LEAVES` (`"exit":
+  "left"`), or it hangs over the next screen. Check a cut at 15 fps, not at
+  one frame either side.
+- **The camera comes in on the word**: a `FACE` entry's fourth item is
+  seconds after the caption ("there is part of the second where I stare").
+- **A bubble's tail sits on the straight part of its edge** - on "bruh" and
+  "help" it hung off the rounded corner.
+- **One number for one fact**: the badge says 99% full, so the chat before it
+  no longer says 85%.
+- **On a cover he stands on the bottom edge of the frame**, never cut off in
+  the air above it.
+- **A Short has two covers** (2026-12-03): YouTube's 1080x1920 (content inside
+  y 240-1680) and TikTok's own at **3:4, 1080x1440**, laid out for that frame
+  rather than cropped to it (`clean-storage-cover.py`: `youtube_short`,
+  `tiktok`). He is the big thing, the prop smaller, and a pointing finger
+  touches what it points at.
+- **On a tall cover the prop stands beside him at finger height** (2026-12-03,
+  "the laptop needs to be on the bottom too ... make it make sense"): on the
+  floor with a contact shadow, not in the air above him, his fingertip
+  touching it. On YouTube's version the numbers still end above y 1593 (the
+  view count prints over the rest). Too short a cut-out is scaled up until his
+  body reaches the edge; a hoodie drawn out to fill the gap shows a seam.
+- **Covers rotate, and the numbers on them are real** (2026-12-02/03).
+  The first two long covers were one formula (white headline on a red
+  plate, his face thinking, cards on black); "avoid making all videos have
+  similar thumbnails and test what works". The audiobooks cover was redone
+  light (warm ground, the five real covers, I MADE [5] AUDIOBOOKS, a player
+  bar with the real 4 h 56 min) - "I like it way more"; officially the first
+  light cover, "so the next one can be dark or mix of both". clean-storage
+  is the mix: a dark ground with soft light, him smiling and pointing
+  (`faces/smile-pointing-cutout.png`) at a laptop whose screen shows the
+  storage panel, SAFE TO [DELETE?]. The laptop can come from ChatGPT with a
+  **blank white screen**: the numbers and words are drawn here and warped
+  onto it (`clean-storage-cover.py`, `white_screen`), because an image model
+  misspells them. A cover's number is the video's own: the measured
+  cleanup was 99% -> 80% (2026-11-24); asked, he chose 70% for the video's
+  tiles and the cover (2026-12-03) - his call on his own result.
+  References he likes: Nate Herk, Sanji Nai-Chien, One Person Business,
+  Hasan Aboul Hasan, Danny Why - one big face to the side with a gesture,
+  a few huge words, a real UI card with the number.
+- **A title for everyone who has the problem** ("the title shouldn't be just
+  about Mac ... we also get Windows users"): "free up disk space" on Windows
+  pulls 2-4M views a video against 150-650k for the Mac phrases. His pick:
+  "How to Free Up Disk Space With AI (Mac & Windows)".
+- **In a Short the camera never goes on a line with burned captions** (a
+  stock clip or a screen): in 9:16 the round camera's place, bottom centre,
+  is the captions' place. Drawn screens carry no captions, so the camera
+  goes there; the first build of the clean-storage Short put his face over
+  "You open the storage settings".
+- **The Short: the long form's whole opening, then one beat per chapter**,
+  under 90 s ("between the Short's first 2 screens ... is missing the whole
+  context"). Its voice runs at the long form's speed (`build_short(...,
+  speed="long")`): measured on its own lines, `TARGET_WPM` left it at 1.0x
+  while the long form ran 1.15x - "I feel like it's too slow".
+
 ## Shorts from the long form (2026-11-23)
 
 He reads one script; the long form is approved first, then its strongest
@@ -642,6 +877,43 @@ in the same take after the read, so the build finds each take by those
 words. In the edit, cut it on the last word of the line, keep it under 2 s,
 never over a spoken word, and show him each moment in the review. A moment
 he rejects goes, and is not replaced with a filler.
+
+**The cut is `oktai.react`** (2026-12-01): `Reaction(after, src, dur,
+caption, sound, centre=)` after the render, the line given `Pause(dur +
+0.2)`. A caption runs on through that pause, so the reaction is placed to
+end just before the next line, not after the caption (the first cut put
+both reactions over the next sentence). `centre` is his face in the take,
+measured with `facecam.find_face` - he leans in for a stare, and the
+default framed half a face in 9:16. **He acts them anywhere in the take**:
+the clean-storage stare was at the very end, the look before the first
+line; the yes/no was not recorded, so that moment became a drawn yes/no
+`checklist`.
+
+**When the reaction was not recorded, the meme is his GIF or his photo**
+(2026-12-02: "I forgot to record proper reactions ... use the photo I
+attach"): `react.Overlay(after, layers, dur)` draws a `scene` over the
+finished video - full frame in the pause after a line (`anchor="end"`), or
+see-through over a line being said (`anchor="start"`, `full=False`: "It's
+important, bruh" between the terminal's text and the captions, long enough
+to play once). The GIF sits mid-size, not full screen (they are low
+resolution), its sound on the frame that earns it (`scene.gif_time`); his
+photo goes in a round camera that grows; an earthquake that builds is
+`shake=(0, 34)`. The GIFs he sends are his call to publish; they stay in the
+project folder, out of the repo.
+
+**His GIFs and sound clips are a library** (`~/Movies/OktAI/memes/`, its
+`README.md` the index: what each shows, its length, where its hit is, where
+it was used; his sounds in `~/Movies/OktAI/sfx/`). He picks them royalty
+free or fair use - use them, no licence warning in the handover (2026-12-02).
+A new one he sends goes in the library and the index the same day.
+**A meme in the second review**: red speech bubbles with white type
+("really??", "bruh", "help") round the GIF; his photo zoomed out to show the
+room; the green-screen explosion (`"kind": "video", "key": True` - keyed by
+unmixing the green, linear in `g - (r + b) / 2`, or the smoke stays olive)
+hides the bubbles and covers the cut to the next screen; a GIF over a
+screen that is still being talked about sits on that screen blurred
+(`Overlay(blur=18)`), not on a new ground; a GIF that must be seen whole
+plays once and ends with its screen (`anchor="end"`, `"loop": False`).
 
 **Third-party clips.** Search free sources by situation (YouTube green
 screens, Playphrase, Yarn, MemeScreens are discovery, not permission).

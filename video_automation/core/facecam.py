@@ -46,6 +46,14 @@ SLIDE = 36                   # pixels the box travels while it fades
 RADIUS = 26
 BORDER = 3
 SHADOW = 18
+# **The round camera (2026-12-01, clean-storage).** His brief: "make it a bit
+# smaller than usual, to not be able to see much from the details ... I still
+# want to have it to gain trust", with Sanji Nai-Chien's channel as the look
+# he likes: a small circle, a white ring, bottom right over the screens. A
+# project passes `round_=` (the diameter in pixels of a 1080p frame) to
+# `apply`; the crop is head and shoulders, so less of the room shows.
+ROUND_RING = (255, 255, 255)
+ROUND_BORDER = 5
 
 
 def _probe(path: Path) -> tuple[int, int, float]:
@@ -62,8 +70,25 @@ def _probe(path: Path) -> tuple[int, int, float]:
 # where the box goes, and when
 # ---------------------------------------------------------------------------
 
-def layout(w: int, h: int, corner: str | None = None) -> tuple[int, int, int, int]:
-    """(x, y, box_w, box_h) for the frame. Inside every platform's safe box."""
+def layout(w: int, h: int, corner: str | None = None,
+           round_: int | None = None) -> tuple[int, int, int, int]:
+    """(x, y, box_w, box_h) for the frame. Inside every platform's safe box.
+
+    `round_`: a circle of that diameter instead of the landscape box (see
+    `ROUND`), in the same corners."""
+    if round_:
+        d = round_
+        if h > w:                                 # 9:16 - bottom centre
+            x, y = (w - d) // 2, 1340
+            if corner == "tr":
+                x, y = 860 - d - 24, 268
+        else:                                     # 16:9 - bottom right
+            x, y = w - d - 64, 950 - d - 20
+            if corner == "tr":
+                y = 70
+            elif corner == "bl":
+                x = 64
+        return x, y, d, d
     # **Landscape, the whole room** (2026-11-23, the editor: "try a landscape
     # facecam so it shows more, no square - to see my mic, which gives it a
     # more professional look; can crop the right side a bit"). 3:2, the
@@ -146,6 +171,9 @@ def cues(srt: Path, on: list | None = None, hook: float | None = 3.0,
         # where the picture leaves the corner free (2026-11-27).
         corner = item[2] if not isinstance(item, str) and len(item) > 2 else None
         phrase, secs = (item, 4.0) if isinstance(item, str) else item[:2]
+        # A fourth: seconds after the caption starts - on the word, not on
+        # him waiting to say it (2026-12-03).
+        late = item[3] if not isinstance(item, str) and len(item) > 3 else 0.0
         want = _n(phrase)
         hit = None
         for i, (a, b, text) in enumerate(caps):
@@ -157,7 +185,7 @@ def cues(srt: Path, on: list | None = None, hook: float | None = 3.0,
             raise ValueError(f"facecam: no caption starts with {phrase!r}")
         a = caps[hit][0]
         b = min((c[1] for c in caps[hit:]), key=lambda e: abs(e - (a + secs)))
-        out.append((a, b, corner))
+        out.append((a + late, b, corner))
     if last:
         speech_end = caps[-1][1]
         a = next((c[0] for c in caps if c[0] >= speech_end - last), caps[-1][0])
@@ -293,11 +321,12 @@ def sync_offset(audio: Path, video: Path, seconds: float = 120.0) -> float:
 # compositing
 # ---------------------------------------------------------------------------
 
-def _chrome(bw: int, bh: int, brand: Brand):
+def _chrome(bw: int, bh: int, brand: Brand, circle: bool = False):
     """Canvas-sized arrays: the box's alpha, the border+shadow layer."""
     pad = SHADOW + SLIDE
     W, H = bw + 2 * pad, bh + 2 * SHADOW
     yy, xx = np.mgrid[0:bh, 0:bw].astype(np.float32)
+    border = ROUND_BORDER if circle else BORDER
 
     def rounded(w, h, r):
         y, x = np.mgrid[0:h, 0:w].astype(np.float32)
@@ -305,19 +334,21 @@ def _chrome(bw: int, bh: int, brand: Brand):
         dy = np.maximum(np.maximum(r - y, y - (h - 1 - r)), 0)
         return np.clip(r + 0.5 - np.hypot(dx, dy), 0, 1)
 
-    inner = rounded(bw, bh, RADIUS)
-    outer = rounded(bw + 2 * BORDER, bh + 2 * BORDER, RADIUS + BORDER)
+    r_in = min(bw, bh) / 2 if circle else RADIUS
+    inner = rounded(bw, bh, r_in)
+    outer = rounded(bw + 2 * border, bh + 2 * border, r_in + border)
     shadow = np.zeros((H, W), np.float32)
-    s0 = SHADOW - BORDER
-    shadow[s0:s0 + bh + 2 * BORDER, pad - BORDER:pad - BORDER + bw + 2 * BORDER] = outer
+    s0 = SHADOW - border
+    shadow[s0:s0 + bh + 2 * border, pad - border:pad - border + bw + 2 * border] = outer
     shadow = cv2.GaussianBlur(shadow, (0, 0), SHADOW / 2.2) * 0.55
     ring = np.zeros((H, W), np.float32)
-    ring[s0:s0 + bh + 2 * BORDER, pad - BORDER:pad - BORDER + bw + 2 * BORDER] = outer
+    ring[s0:s0 + bh + 2 * border, pad - border:pad - border + bw + 2 * border] = outer
     return inner, ring, shadow, (W, H, pad)
 
 
 def _cue_clip(face: Path, pieces: list[tuple], crop,
-              bw: int, bh: int, brand: Brand, out: Path) -> Path:
+              bw: int, bh: int, brand: Brand, out: Path,
+              circle: bool = False) -> Path:
     """One cue's face, composited onto an RGBA canvas, faded and slid."""
     x, y, cw, ch = crop
     vf = f"crop={cw}:{ch}:{x}:{y},scale={bw}:{bh}:flags=lanczos,fps={FPS}"
@@ -352,7 +383,7 @@ def _cue_clip(face: Path, pieces: list[tuple], crop,
     lst = tmp / "list.txt"
     lst.write_text("".join(f"file '{p}'\n" for p in parts))
 
-    inner, ring, shadow, (W, H, pad) = _chrome(bw, bh, brand)
+    inner, ring, shadow, (W, H, pad) = _chrome(bw, bh, brand, circle)
     reader = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
          "-f", "rawvideo", "-pix_fmt", "rgb24", "-r", str(FPS), "-"],
@@ -363,7 +394,7 @@ def _cue_clip(face: Path, pieces: list[tuple], crop,
          str(out)], stdin=subprocess.PIPE)
     total = sum(p[2] for p in pieces)
     n_total = int(round(total * FPS))
-    gold = np.array(brand.primary, np.float32)
+    gold = np.array(ROUND_RING if circle else brand.primary, np.float32)
     size = bw * bh * 3
     i = 0
     while True:
@@ -374,16 +405,31 @@ def _cue_clip(face: Path, pieces: list[tuple], crop,
         t = i / FPS
         k = min(1.0, t / FADE, max(0.0, (total - t) / FADE))
         k = 0.5 - 0.5 * np.cos(np.pi * k)          # ease
-        off = int(round((1 - k) * SLIDE))
+        off = 0 if circle else int(round((1 - k) * SLIDE))
+        if circle and k < 1.0:
+            # The circle pops in from its centre (scaled, not slid).
+            sc = 0.6 + 0.4 * k
+            img = cv2.resize(img, None, fx=sc, fy=sc)
+            pad_y, pad_x = (bh - img.shape[0]) // 2, (bw - img.shape[1]) // 2
+            img = cv2.copyMakeBorder(img, pad_y, bh - img.shape[0] - pad_y, pad_x,
+                                     bw - img.shape[1] - pad_x, cv2.BORDER_CONSTANT)
+            inner_s = cv2.resize(inner, None, fx=sc, fy=sc)
+            inner_s = cv2.copyMakeBorder(inner_s, pad_y, bh - inner_s.shape[0] - pad_y,
+                                         pad_x, bw - inner_s.shape[1] - pad_x,
+                                         cv2.BORDER_CONSTANT)
+            ring_k = _scale_canvas(ring, sc)
+            shadow_k = _scale_canvas(shadow, sc)
+        else:
+            inner_s, ring_k, shadow_k = inner, ring, shadow
         # Black shadow, the gold ring over it, the face inside the ring; the
         # whole box shifted right by `off` and faded by `k` while it enters.
-        ring_s = np.roll(ring, off, axis=1)
+        ring_s = np.roll(ring_k, off, axis=1)
         rgb = gold * ring_s[..., None]
-        alpha = np.maximum(np.roll(shadow, off, axis=1), ring_s)
+        alpha = np.maximum(np.roll(shadow_k, off, axis=1), ring_s)
         y0, x0 = SHADOW, pad + off
-        a = inner[..., None]
+        a = inner_s[..., None]
         rgb[y0:y0 + bh, x0:x0 + bw] = rgb[y0:y0 + bh, x0:x0 + bw] * (1 - a) + img * a
-        alpha[y0:y0 + bh, x0:x0 + bw] = np.maximum(alpha[y0:y0 + bh, x0:x0 + bw], inner)
+        alpha[y0:y0 + bh, x0:x0 + bw] = np.maximum(alpha[y0:y0 + bh, x0:x0 + bw], inner_s)
         rgba = np.dstack([np.clip(rgb, 0, 255), np.clip(alpha * k * 255, 0, 255)])
         writer.stdin.write(rgba.astype(np.uint8).tobytes())
         i += 1
@@ -401,6 +447,19 @@ def _cue_clip(face: Path, pieces: list[tuple], crop,
     lst.unlink(missing_ok=True)
     tmp.rmdir()
     return out
+
+
+def _scale_canvas(a: np.ndarray, sc: float) -> np.ndarray:
+    """`a` scaled about its centre, on a canvas of the same size."""
+    h, w = a.shape[:2]
+    m = np.float32([[sc, 0, (1 - sc) * w / 2], [0, sc, (1 - sc) * h / 2]])
+    return cv2.warpAffine(a, m, (w, h))
+
+
+def _probe_dur(path: Path) -> float:
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                          "-of", "csv=p=0", str(path)], capture_output=True, text=True)
+    return float(out.stdout.strip() or 0)
 
 
 def _pieces(segments: list[dict], a: float, b: float, offset: float):
@@ -433,12 +492,16 @@ def apply(video: Path, out: Path, edl: Path, srt: Path | None = None,
           last: float | None = 4.0, corner: str | None = None,
           crop: tuple[float, float, float] | None = None,
           offset: float | None = None, brand: Brand = OKTAI,
-          sentences: list | None = None) -> Path:
+          sentences: list | None = None, round_: int | None = None,
+          sound: bool = False) -> Path:
     """Overlay the camera box on a finished render.
 
     `cue_list` (output seconds) wins over the caption-derived `cues()`.
     `offset`: face-video time minus recording time; None = 0 when the face
     and voice are one file, else measured with `sync_offset`.
+    `round_`: a circle of that diameter (`ROUND_RING`). `sound`: a soft pop
+    as the camera comes in and a short swish as it leaves (2026-12-01, "a lot
+    of sfx in a lot of movements ... without overdoing it").
     """
     video, out, edl = Path(video), Path(out), Path(edl).expanduser()
     plan = json.loads(edl.read_text())
@@ -457,7 +520,7 @@ def apply(video: Path, out: Path, edl: Path, srt: Path | None = None,
         offset += stream_lead(face)
         print(f"facecam: face offset {offset:+.3f}s")
     W, H, dur = _probe(video)
-    x, y, bw, bh = layout(W, H, corner)
+    x, y, bw, bh = layout(W, H, corner, round_)
     windows = cue_list if cue_list is not None else cues(
         srt or video.with_suffix(".srt"), on, hook, last, sentences)
     if not windows:
@@ -492,8 +555,8 @@ def apply(video: Path, out: Path, edl: Path, srt: Path | None = None,
         if not pieces:
             continue
         clip = _cue_clip(face, pieces, box_crop, bw, bh, brand,
-                         work / f"cue{k:02d}.mov")
-        cx, cy, _, _ = layout(W, H, c)
+                         work / f"cue{k:02d}.mov", circle=bool(round_))
+        cx, cy, _, _ = layout(W, H, c, round_)
         clips.append((a, clip, cx, cy))
 
     pad = SHADOW + SLIDE
@@ -506,13 +569,28 @@ def apply(video: Path, out: Path, edl: Path, srt: Path | None = None,
         chain.append(f"[{last_lbl}][{k + 1}:v]overlay=x={cx - pad}:y={cy - SHADOW}"
                      f":eof_action=pass:format=auto[{lbl}]")
         last_lbl = lbl
+    audio_in = []
+    if sound:
+        from . import sfx
+        wav = work / "track.wav"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-vn",
+                        "-c:a", "pcm_s16le", str(wav)], check=True)
+        ends = [a + _probe_dur(clip) for a, clip, _, _ in clips]
+        sfx.mix(wav, work / "track-cam.wav",
+                [(a + 0.02, "pop") for a, _, _, _ in clips]
+                + [(e - FADE - 0.05, "pan") for e in ends], gain=0.13)
+        cmd += ["-i", str(work / "track-cam.wav")]
+        audio_in = ["-map", f"{len(clips) + 1}:a", "-c:a", "aac", "-b:a", "256k"]
     cmd += ["-filter_complex", ";".join(chain), "-map", f"[{last_lbl}]",
-            "-map", "0:a?", "-c:a", "copy", "-c:v", "libx264", "-crf", "17",
+            *(audio_in or ["-map", "0:a?", "-c:a", "copy"]),
+            "-c:v", "libx264", "-crf", "17",
             "-preset", "medium", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
             str(out)]
     subprocess.run(cmd, check=True)
     for _, clip, _, _ in clips:
         clip.unlink(missing_ok=True)
+    for f in work.glob("track*.wav"):
+        f.unlink()
     work.rmdir()
     print(f"facecam: {len(clips)} cue(s) -> {out}")
     return out

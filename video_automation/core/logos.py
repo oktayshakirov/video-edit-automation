@@ -97,6 +97,26 @@ def _badges() -> dict[str, str]:
           </svg></div>""",
         "chatgpt": """<div class=c style="background:#10a37f">
           <span class=w style="color:#fff;font-size:92px">ChatGPT</span></div>""",
+        # The storage video (clean-storage, 2026-12-01): the two systems and
+        # the developer tools it names. Ionicons' Apple and Android glyphs;
+        # name badges for the rest, as above.
+        "apple": f"""<div class=c style="background:#f2f2f5">
+          <svg viewBox="0 0 512 512" style="position:absolute;width:54%;left:23%;top:20%;
+          fill:#1d1d1f">{_svg_path("apple")}</svg></div>""",
+        "android": f"""<div class=c style="background:#1e2a1e">
+          <svg viewBox="0 0 512 512" style="position:absolute;width:58%;left:21%;top:21%;
+          fill:#3DDC84">{_svg_path("android")}</svg></div>""",
+        "windows": """<div class=c style="background:#0f1b2d">
+          <div style="position:absolute;left:27%;top:27%;width:22%;height:22%;background:#00a4ef"></div>
+          <div style="position:absolute;left:51%;top:27%;width:22%;height:22%;background:#00a4ef"></div>
+          <div style="position:absolute;left:27%;top:51%;width:22%;height:22%;background:#00a4ef"></div>
+          <div style="position:absolute;left:51%;top:51%;width:22%;height:22%;background:#00a4ef"></div>
+          </div>""",
+        "xcode": """<div class=c style="background:#0d1b2e">
+          <span class=w style="color:#4fb3ff">Xcode</span></div>""",
+        "android-studio": """<div class=c style="background:#1e2a1e">
+          <span class=w style="color:#3DDC84;font-size:80px;line-height:1.0">Android<br>
+          <b style="color:#fff">Studio</b></span></div>""",
     }
 
 

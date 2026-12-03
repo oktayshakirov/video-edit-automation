@@ -191,7 +191,10 @@ def _short_factory(shot: Shot, frame: Frame, brand: Brand = CRYPTO):
                         "ask", "playtime", "shelf", "drop", "chat", "tiles",
                         "ratio", "say", "lesson", "searchbar",
                         "airgap", "relay", "breach", "diary", "reserve", "ponzi", "peers",
-                        "honeypot", "tiers", "lesson", "wall"):
+                        "honeypot", "tiers", "lesson", "wall",
+                        # 2026-12-02: placed by hand, each layer with its
+                        # own 9:16 place (`v`, `beats/scene.py`).
+                        "scene"):
         # **`dial` joined this set 2026-09-13, and it is the first beat that
         # prefers portrait.** A radial scale is as tall as it is wide, so
         # where `gauge`'s horizontal track leaves a 9:16 frame two thirds
@@ -445,6 +448,21 @@ def card_cues(shots, total: float) -> list[tuple[float, str]]:
         elif sh.graphic == "reel":
             from ..longform.beats.reel import sound_cues
             cues += sound_cues(sh)
+        elif sh.graphic == "scene":
+            from ..longform.beats.scene import Scene
+            cues += Scene.clock(sh.payload, sh.reveals, sh.start, sh.hold).cues()
+        elif sh.graphic == "chat":
+            # A sound per message, the shot's own when it names one
+            # (2026-12-03: "use the new sfx for sent message in the chats").
+            from ..longform.beats.story import Chat
+            own = getattr(sh, "sounds", None) or []
+            cues += [(t, own[k] if k < len(own) and own[k] else "drop") for k, t in enumerate(
+                     Chat.times(sh.reveals, sh.start, sh.hold, len(sh.payload[0])))]
+        elif sh.graphic in ("steps", "logos", "tiles", "grid") and getattr(sh, "sounds", None):
+            # A shot's own per-item sounds (`sh.sounds`), as in the long form.
+            for k, t in enumerate((sh.reveals or [])[:8]):
+                if k < len(sh.sounds) and sh.sounds[k]:
+                    cues.append((t, sh.sounds[k]))
         from ..longform.beats.lesson import extra_cues
         cues += extra_cues(sh)
         if getattr(sh, "verdict", None):
@@ -706,6 +724,15 @@ def _render_crypto_short(sentences: list, shots: list[Shot], out: Path,
     for a, b in zip(shots, shots[1:]):
         a.hold = max(a.hold, b.start - a.start)
     shots[-1].hold = max(shots[-1].hold, total - shots[-1].start)
+    # A screen that arrives before its line (`Shot.lead_in`), as in the
+    # long form (`longform.plan.lay_out`).
+    for a, b in zip(shots, shots[1:]):
+        early = float(getattr(b, "lead_in", 0) or 0)
+        if early > 0:
+            new = max(a.start + 0.5, b.start - early)
+            b.hold += b.start - new
+            b.start = new
+            a.hold = new - a.start
 
     first_cap, ci = [], 0
     for sent in sentences:

@@ -46,13 +46,14 @@ WORKERS = 4
 VERSION = 1
 
 OBJECTS = ("microphone", "headphones", "coin", "padlock", "clapper", "note",
-           "play", "chart", "wave", "bulb")
+           "play", "chart", "wave", "bulb", "gear", "magnifier")
 
 # Each brand's set: the video's default emblem is picked from it by name.
 SETS = {
     "crypto": ("coin", "padlock", "chart"),
     "tinnitus": ("headphones", "wave", "bulb"),
-    "oktai": ("microphone", "play", "clapper", "chart", "bulb", "note"),
+    "oktai": ("microphone", "play", "clapper", "chart", "bulb", "note", "gear",
+              "magnifier"),
 }
 
 # Set per render by `use_for(brand, video_name)`; read by `Beat`.

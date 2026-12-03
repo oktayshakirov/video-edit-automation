@@ -49,7 +49,11 @@ MEDIA = (".mov", ".mp4", ".m4v", ".m4a", ".wav", ".mp3", ".aiff", ".aif")
 # after 200: "sped up
 # slightly"), 190 before - the long form 1.17x -> ~1.32x. Captions, cuts and
 # the camera box are timed from the same edit, so they follow.
-TARGET_WPM = 205       # 215 until 2026-11-27 ("maybe too quick ... 5%")
+# 205 until 2026-12-03 (215 until 11-27, "maybe too quick ... 5%"): the same
+# heard pace. Lines are trimmed to his speech now (`Recording.tight`), so their
+# words a minute measure higher - at 205 clean-storage came out 1.07x, not the
+# 1.14x he had approved.
+TARGET_WPM = 219
 # The long form's subtitles: YouTube yellow, small, at the bottom (the
 # editor, 2026-11-23). The Short has its own captions.
 SUBTITLES = (255, 214, 10)
@@ -85,7 +89,8 @@ def _find(name: str, stem: str) -> Path | None:
 
 
 def recording(name: str, part: str, window=None, pins=None,
-              drops=None, free: bool = False) -> Recording | None:
+              drops=None, free: bool = False, speed: float | None = None,
+              patches=None) -> Recording | None:
     """The `long` or `short` recording of project `name`, or None.
 
     `long.*` / `short.*` first; else one `recording.*` holding both, searched
@@ -122,7 +127,9 @@ def recording(name: str, part: str, window=None, pins=None,
         window = tuple(window)
     return Recording(audio, video=_find(name, f"{part}-cam"),
                      window=window or None, max_pause=0.40,
-                     target_wpm=TARGET_WPM, pins=dict(pins or {}),
+                     target_wpm=None if speed else TARGET_WPM,
+                     speed=speed or 1.0, pins=dict(pins or {}),
+                     patches=list(patches or []), tight=True,
                      drops=list(drops or []),
                      pickups_from=0.0 if free else start, pickups_at=start)
 
@@ -167,8 +174,9 @@ def reading_order(sections=None, sentences=None) -> list[list]:
 
 
 def _voice(name: str, part: str, draft: bool, window=None, pins=None,
-           drops=None, free: bool = False):
-    rec = None if draft else recording(name, part, window, pins, drops, free)
+           drops=None, free: bool = False, speed=None, patches=None):
+    rec = None if draft else recording(name, part, window, pins, drops, free, speed,
+                                       patches)
     if rec is None:
         why = "asked for" if draft else f"no {part}.* in {folder(name)}"
         print(f"DRAFT ({why}): Kokoro '{DRAFT_VOICE}' reads the {part} script")
@@ -186,7 +194,8 @@ def _bed(kw: dict) -> None:
     kw.setdefault("music_lufs", MUSIC_LUFS)
 
 
-def _camera(video: Path, rec: Recording | None, face, hook, last) -> None:
+def _camera(video: Path, rec: Recording | None, face, hook, last,
+            cam: dict | None = None) -> None:
     """The camera box, written over the render in place - none when no cue
     asks for it (a chapter Short)."""
     if not face and not hook and not last:
@@ -198,7 +207,7 @@ def _camera(video: Path, rec: Recording | None, face, hook, last) -> None:
     tmp = video.with_name(video.stem + ".cam" + video.suffix)
     facecam.apply(video, tmp, rec.edl, srt=video.with_suffix(".srt"),
                   on=list(face), hook=hook, last=last,
-                  sentences=rec.sentence_times)
+                  sentences=rec.sentence_times, **(cam or {}))
     os.replace(tmp, video)
 
 
@@ -360,7 +369,8 @@ def _out(name: str, part: str, draft: bool) -> tuple[Path, Path]:
 
 def build_long(sections, name: str, *, face=(), draft: bool = False,
                hook: float | None = 3.0, last: float | None = 4.0,
-               window=None, pins=None, drops=None, **kw) -> dict:
+               window=None, pins=None, drops=None, patches=None,
+               cam: dict | None = None, **kw) -> dict:
     """`render_long` with OktAI's brand, voice and camera box.
 
     `face`: phrases (as their caption starts) where the box comes in, each
@@ -370,14 +380,17 @@ def build_long(sections, name: str, *, face=(), draft: bool = False,
     from ..core.screenrec import make_pending
     from ..longform import render_long
     make_pending()
-    voice, rec = _voice(name, "long", draft, window, pins, drops)
+    voice, rec = _voice(name, "long", draft, window, pins, drops, patches=patches)
     is_draft = rec is None
     out, work = _out(name, "long", is_draft)
     kw.setdefault("subtitles", SUBTITLES)
     _bed(kw)
     kw.setdefault("music_swell", True)
     made = render_long(sections, out, work, brand=OKTAI, voice=voice, **kw)
-    _camera(Path(made["video"]), rec, face, hook, last)
+    _camera(Path(made["video"]), rec, face, hook, last, cam)
+    if rec is not None:
+        # Kept for the Shorts cut from it (`build_short(speed="long")`).
+        (folder(name) / "long-speed.txt").write_text(f"{rec.applied_speed:.4f}\n")
     if rec is not None and rec.report:
         made["report"] = rec.report
     return made
@@ -385,8 +398,10 @@ def build_long(sections, name: str, *, face=(), draft: bool = False,
 
 def build_short(sentences, shots, name: str, *, face=(), draft: bool = False,
                 hook: float | None = 3.0, last: float | None = 3.0,
-                window=None, pins=None, drops=None, tag: str = "",
-                free: bool = False, **kw) -> tuple[Path, float]:
+                window=None, pins=None, drops=None, patches=None, tag: str = "",
+                free: bool = False, cam: dict | None = None,
+                speed: float | str | None = None,
+                **kw) -> tuple[Path, float]:
     """The Short through the same engine as crypto's, with OktAI's brand.
 
     `tag` names a second Short from the same recording (`<name>-short-<tag>`):
@@ -395,7 +410,14 @@ def build_short(sentences, shots, name: str, *, face=(), draft: bool = False,
     from ..core.screenrec import make_pending
     from ..crypto.build import render_crypto_short
     make_pending()
-    voice, rec = _voice(name, "short", draft, window, pins, drops, free)
+    # `speed="long"`: his voice at the long form's speed - a Short cut from
+    # it sounded slower (2026-12-02: "the short's voice over should match
+    # the speed of the long, I feel like it's too slow"); its own lines
+    # measured fast enough that `TARGET_WPM` left them at 1.0x.
+    if speed == "long":
+        f = folder(name) / "long-speed.txt"
+        speed = float(f.read_text()) if f.exists() else None
+    voice, rec = _voice(name, "short", draft, window, pins, drops, free, speed, patches)
     is_draft = rec is None
     out, work = _out(name, "short" + (f"-{tag}" if tag else ""), is_draft)
     _bed(kw)
@@ -413,7 +435,7 @@ def build_short(sentences, shots, name: str, *, face=(), draft: bool = False,
         # first build's timings while the cuts had moved (2026-11-22).
         from ..longform.meta import write_srt
         write_srt(rec.captions, out.with_suffix(".srt"))
-    _camera(out, rec, face, hook, last)
+    _camera(out, rec, face, hook, last, cam)
     if rec is not None and rec.report:
         print(f"report: {rec.report}")
     return out, total

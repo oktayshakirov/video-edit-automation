@@ -57,6 +57,11 @@ we make them (full rules in `projects/oktai.md`, "Memes"):
    screens, Playphrase, Yarn and MemeScreens are discovery, not permission).
    Propose it with its link and licence; he decides; its bytes never go in
    the repo. Unclear rights = use 1 or 2 instead, and say so.
+4. **The GIFs and clips he sends are cleared** - he picks them royalty free
+   or fair use (2026-12-02): use them, no licence warning. They go in the
+   meme library, `~/Movies/OktAI/memes/` (its `README.md`: what each shows,
+   its hit, where it was used), his sounds in `~/Movies/OktAI/sfx/`. **Look
+   there first** when a line needs a meme - reuse beats asking again.
 
 Time each one to the delivery (the cut on the word, the sound under it,
 the speech still clear) and show him the moments in the review - one he

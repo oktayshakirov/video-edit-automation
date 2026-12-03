@@ -478,6 +478,9 @@ def get(name: str | None) -> Backdrop | None:
     `assets/brand/backgrounds` for the videos that shipped on them."""
     if not name:
         return None
+    from . import road
+    if name in road.ROADS:
+        return road.get(name)
     if name not in _CACHE:
         from .painted import PAINTED, Painted
         _CACHE[name] = (Painted(name, PAINTED[name]) if name in PAINTED

@@ -2104,6 +2104,7 @@ Pass each constructor's positional arguments as the shot's `payload`.
 | `ratio` | `(rows, title, n)` | People lit to illustrate shares or ranges; rows are `(label, share, note, kind)`. |
 | `say` | `(phrases, gold)` | Cinematic type with selected words in gold; use `subtitle=False` to avoid duplicate text. |
 | `searchbar` | `(query, clip, focus)` | A typed query above its results recording, without browser chrome. |
+| `scene` | `(layers, title, captions)` | A screen placed by hand (2026-12-02): GIFs, pictures, typed text, tilted pills, a badge, speech bubbles, flying files, tall numbered cards, an arrow - each layer timed on a caption with its own sound, and its own 9:16 place in `v`. For a screen the editor describes that no beat draws (`beats/scene.py`). |
 
 The same beats accept the current brand and frame; their caption-aligned
 reveal times come from the shot, as for the existing drawn graphics.

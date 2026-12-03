@@ -190,6 +190,15 @@ PAYLOADS = {
                ("The studies", (1, 2), "one in ten to one in five", "right")], "ONE CLAIM"),
     "say": (["Across five books,", "342 checked claims."], ["342"]),
     "searchbar": ("how to earn money with audiobooks", "<photo>"),
+    "scene": ([{"kind": "pill", "text": "What is big? 😏", "x": .3, "y": .3, "rot": -6,
+                "at": ("r", 0), "strike": ("r", 1)},
+               {"kind": "text", "text": "Not enough storage.", "type": True, "until": ("r", 1)},
+               {"kind": "badge", "text": "Disk full", "at": ("r", 1), "enter": "stamp"},
+               {"kind": "card", "number": 1, "icon": "🔁", "title": "Built again",
+                "sub": "build caches", "x": .7, "at": ("r", 0), "highlight": ("r", 1)},
+               {"kind": "bubble", "text": "What made this?", "x": .5, "y": .8, "at": ("r", 1)},
+               {"kind": "flyers", "at": 0.0, "until": ("r", 1)},
+               {"kind": "arrow", "x": .5, "y": .9, "at": ("r", 1)}], "", 2),
 }
 
 
@@ -373,7 +382,7 @@ def test_every_beat_class_is_registered():
                 "spotlight", "blindsign", "shares", "sweep", "mnemonic", "stake",
                 "behind", "pile", "lookalike", "airgap", "relay", "breach", "diary",
                 "voice", "wall", "phones", "lesson", "book", "story",
-                "reserve", "ponzi", "peers", "honeypot", "tiers"):
+                "reserve", "ponzi", "peers", "honeypot", "tiers", "scene"):
         mod = importlib.import_module(f"video_automation.longform.beats.{fam}")
         for obj in vars(mod).values():
             # `obj.__module__` filters out the names each family imports from

@@ -91,14 +91,39 @@ class Ask(Beat):
     def content(self, out: Image.Image, f: float) -> None:
         W, H = self.frame.size
         t = self.at(f)
-        r0 = (self.reveals or [self.start])[0]
+        # From the shot's own start when it arrives before its line
+        # (`Shot.lead_in`) - otherwise the same as the first caption.
+        r0 = min((self.reveals or [self.start])[0], self.start + 0.15)
         e = (t - r0) / 0.55
         if e < 0:
             return
         size = int(W * 0.30) if self.portrait else int(H * 0.30)
         cy_emoji = H * (0.32 if self.portrait else 0.33)
         s = max(0.05, _back(e))
-        im = _emoji(self.char, max(8, int(size * s)), t - r0)
+        if str(self.char).lower().endswith((".gif", ".webp", ".png", ".jpg")):
+            # A GIF in the emoji's place (2026-12-02: "instead of the
+            # thinking emoji add the confused thinking gif").
+            from .scene import _framed, _gif_frames
+            frames, durs = _gif_frames(str(self.char))
+            k, acc, el = 0, durs[0], (t - r0) % sum(durs)
+            while acc <= el and k < len(durs) - 1:
+                k += 1
+                acc += durs[k]
+            gw = int(W * (0.72 if self.portrait else 0.30))
+            key = ("askgif", k, gw)
+            cache = self.__dict__.setdefault("_gifc", {})
+            if key not in cache:
+                fr = frames[k]
+                cache[key] = _framed(fr.resize((gw, int(fr.height * gw / fr.width)),
+                                               Image.LANCZOS), int(16 * W / 1920), 5)
+            g = cache[key]
+            if s < 0.999:
+                g = g.resize((max(1, int(g.width * s)), max(1, int(g.height * s))), Image.BICUBIC)
+            cyg = H * (0.30 if self.portrait else 0.31)
+            out.paste(g, (int(W / 2 - g.width / 2), int(cyg - g.height / 2)), g)
+            im = None
+        else:
+            im = _emoji(self.char, max(8, int(size * s)), t - r0)
         if im is not None:
             bob = math.sin((t - r0) * 2.2) * 6
             out.paste(im, (int(W / 2 - im.width / 2),
@@ -140,15 +165,20 @@ class Ask(Beat):
         xl, yl, wl = boxes[-1]
         lx = x0 + 40 + (xl + wl - 40 - (x0 + 40)) * p
         ly = (y0 + (yl - y0) * p) + font.size * 0.55 + math.sin(t * 3) * 4
-        r = int(font.size * 0.95)
+        # 1.5x the type, not 0.95x (2026-12-02, his review: "the lens ...
+        # should be bigger to fit the letters we zoom in") - a whole letter
+        # and its neighbours fit inside, magnified.
+        r = int(font.size * 1.5)
         self._lens(out, lx, ly, r, min(1.0, e))
 
     def _lens(self, out, cx, cy, r, a):
         """A magnifying glass: what is under it, 1.35x, in a gold ring."""
         W, H = out.size
+        # Kept inside the frame (with room for the handle) rather than
+        # dropped when it would cross an edge.
+        cx = min(max(cx, r + 4), W - r * 1.8)
+        cy = min(max(cy, r + 4), H - r * 1.8)
         box = [int(cx - r), int(cy - r), int(cx + r), int(cy + r)]
-        if box[0] < 0 or box[1] < 0 or box[2] > W or box[3] > H:
-            return
         k = 1.35
         src_r = int(r / k)
         crop = out.crop((int(cx - src_r), int(cy - src_r),
