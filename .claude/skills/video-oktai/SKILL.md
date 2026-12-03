@@ -275,13 +275,19 @@ The order the first video went in (why-ai-videos-feel-fake, 2026-11-25).
     cards. Examples on the cards must read without the video (a "THIS WILL
     SHOCK YOU" slop card, a real thumbnail of ours) - not a waveform or a
     robot. Offer him text options for the headline.
-15. **The Short covers** - the same script with `--shorts`: one 1080x1920
-    cover per Short (the topic in a plate, its picture as a card with the
-    red cross, him under it). **Everything inside the 3:4 band TikTok's grid
-    keeps** (`thumb.SAFE_TOP`-`SAFE_BOTTOM`, y 240-1680): run
-    `tools/short_cover_check.py` on every cover and look at the
-    `-tiktok-crop.jpg` sheets before any upload. A scheduled TikTok post
-    cannot be edited, so a cut cover costs a delete and a re-schedule.
+15. **The Short covers - two per Short** (2026-12-03): YouTube's 1080x1920
+    and TikTok's own **3:4, 1080x1440**, each laid out for its frame, never
+    one cropped to the other (`clean-storage-cover.py`: `youtube_short`,
+    `tiktok`). He stands on the bottom edge, the prop beside him on a floor
+    with a shadow, his finger touching it; the headline on top, an arrow
+    between them. On YouTube's, type stays above y 1593 (the view count).
+    TikTok Studio shows the 3:4 frame when the cover is uploaded - check it
+    there before posting. A scheduled TikTok post cannot be edited, so a cut
+    cover costs a delete and a re-schedule. `tools/short_cover_check.py` is
+    for a single cover used on both, and flags YouTube's when there are two.
+    **Look at covers at phone size, whole, before he does**: the notes on
+    clean-storage's were all layout - a prop too big, a finger that missed
+    it, him floating, the laptop in the air.
 16. **The free prompt.** When the video ends on a prompt (`CODA`), the
     prompt gets its own page on oktayshakirov.com before the upload: an
     entry in `~/Coding/portfolio/data/prompts.json` and the page text in
@@ -309,8 +315,10 @@ The order the first video went in (why-ai-videos-feel-fake, 2026-11-25).
     spent; **set each Short's Related video to the long form in Studio** -
     the API upload does not. Custom thumbnails need the channel's phone
     verification. TikTok in TikTok Studio in Chrome until oktai has an API
-    token: caption, "Edit cover" -> upload the cover, Schedule. Studio has
-    no draft button, so a Short to hold back is scheduled last instead.
+    token: caption, "Edit cover" -> upload the 3:4 cover, Post or Schedule. He may
+    ask for everything at once ("publish all videos now, no need to
+    schedule", clean-storage): then the long form, its Short and the TikTok
+    go out in one run, the prompt page live before the first upload.
 
 ### After every run
 

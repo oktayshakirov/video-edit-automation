@@ -151,7 +151,8 @@ def load(path: Path) -> Script:
     if isinstance(title, tuple) and title and isinstance(title[0], str):
         sc.lines.append(Line("title card", title[0],
                              title[1] if len(title) > 1 else title[0]))
-    for qi, q in enumerate(getattr(mod, "QUESTIONS", None) or [], 1):
+    quiz = getattr(mod, "QUESTIONS", None)      # a quiz's list, not any constant of that name
+    for qi, q in enumerate(quiz if isinstance(quiz, (list, tuple)) else [], 1):
         sc.lines.append(Line(f"q{qi}", q.question, q.question))
         for oi, o in enumerate(q.options):
             sc.lines.append(Line(f"q{qi} option {'ABCD'[oi]}", o, o))

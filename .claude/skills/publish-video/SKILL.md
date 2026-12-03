@@ -111,7 +111,21 @@ no draft button. On YouTube, an API-uploaded Short gets no Related video
 (`--related` only adds the "Full video" line): set it to the long form in
 YouTube Studio (Details -> Related video). When the API quota is spent,
 Studio uploads in Chrome work the same way; Chrome's file upload takes
-10 MB at most, so a larger Short is two-pass encoded just under it first.
+10 MB at most, so a larger Short is two-pass encoded just under it first
+(x265, `-tag:v hvc1`, video 810k + audio 112k for 83 s looked the same as the
+22 MB render, 2026-12-03).
+
+**Three things learned publishing clean-storage (2026-12-03):**
+
+- **Studio says "Oops, something went wrong" when Chrome is on another
+  channel.** Open studio.youtube.com, avatar -> Switch account -> OktAI
+  *inside Studio*; switching on youtube.com did not carry over.
+- **On the Short's Details page** one Save covers both hand-set fields: the
+  cover (upload the vertical file to the thumbnail's file input) and Related
+  video. That is the only route for a Short's cover.
+- **TikTok Studio posts "Now" too**, has "Save draft" since December, and
+  lists a new post as "Only me - Content under review" until its check is
+  done; it then turns public by itself. Never post it again.
 
 **Every channel's TikTok cover passes the 3:4 grid crop** (2026-11-25, the
 editor: "make it a rule for every tiktok video upload, also for other
