@@ -9,6 +9,11 @@ as different cohorts.
 
 Keep an entry to what changed for the viewer and where the rule lives.
 
+## 2026-12-04 - Sessions are listed at their exact length
+
+- Session long forms after `soft-white-noise-66` show 1:00:00, not 1:00:01
+  (`projects/tinnitus.md`, "Length"). Nothing else in them changes.
+
 ## 2026-11-29 - Lost-wallet review cut
 
 - The long cut animates Monday’s ledger entry and the hardware signature on opaque surfaces. The Short moves the search bar below the backup card. The long cover uses a railway lost-property tag. See `design.md`, `shorts.md` and `thumbnails.md`.

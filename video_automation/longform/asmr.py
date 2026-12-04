@@ -30,9 +30,11 @@ copy that goes with it must not promise relief. See the skill.
 
 from __future__ import annotations
 
+import json
 import math
 import shutil
 import subprocess
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -433,6 +435,55 @@ def render_bookend(out: Path, brand: Brand, length: float, captions: list,
     return out
 
 
+# How far before the end of the piece the audio stops, in the silence at the
+# bottom of the closing fade. More than AAC's one 1024-sample priming packet.
+AUDIO_SHORT = 0.1
+
+
+def mux(picture: Path, audio: Path, out: Path, total: float) -> Path:
+    """Picture and sound into the final file, never longer than `total`.
+
+    **YouTube rounds a length up to the next second** (2026-12-04, all 51
+    videos on the channel), so an hour that overruns by 20 ms is listed as
+    1:00:01. AAC adds a priming packet that the edit list hides from ffprobe
+    and not from YouTube, so audio exactly `total` long is 21 ms over. And the
+    ducked mix is not a fixed length: ffmpeg drops 0 to 0.2s off its tail, at
+    random, run to run - which is why some hours read 1:00:00 and some did
+    not. So the end of the audio is set here, just inside the piece, whatever
+    length the mix came out.
+    """
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", str(picture), "-i", str(audio),
+         "-map", "0:v", "-map", "1:a", "-t", f"{total:.3f}",
+         "-af", f"apad,atrim=end={total - AUDIO_SHORT:.3f}",
+         "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+         "-movflags", "+faststart", str(out)],
+        check=True, capture_output=True)
+    length = media_length(out)
+    if length > total + 1e-6:
+        raise RuntimeError(
+            f"{out.name} holds {length:.3f}s of media, over its {total:.0f}s - "
+            f"YouTube rounds up and would list it a second long")
+    return out
+
+
+def media_length(path: Path) -> float:
+    """The longest stream in seconds, counted in packets.
+
+    Not ffprobe's `duration`: that applies the edit list, which hides the AAC
+    priming packet, and reads a 3600.021s file as 3600.000.
+    """
+    made = json.loads(subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries",
+         "stream=codec_type,nb_frames,avg_frame_rate,sample_rate",
+         "-of", "json", str(path)],
+        check=True, capture_output=True, text=True).stdout)["streams"]
+    return max(int(s["nb_frames"]) * 1024 / int(s["sample_rate"])
+               if s["codec_type"] == "audio"
+               else float(int(s["nb_frames"]) / Fraction(s["avg_frame_rate"]))
+               for s in made)
+
+
 def render_asmr_long(out: Path, workdir: Path, brand: Brand,
                      minutes: float = 10.0,
                      bed: soundbed.Bed | None = None,
@@ -687,12 +738,7 @@ def render_asmr_long(out: Path, workdir: Path, brand: Brand,
                     "-i", str(listing), "-c", "copy", str(silent)],
                    check=True, capture_output=True)
 
-    subprocess.run(
-        ["ffmpeg", "-v", "error", "-y", "-i", str(silent), "-i", str(audio),
-         "-map", "0:v", "-map", "1:a", "-t", f"{total:.3f}",
-         "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-         "-movflags", "+faststart", str(out)],
-        check=True, capture_output=True)
+    mux(silent, audio, out, total)
     made = {"video": out, "total": total}
 
     # Scratch. Everything else this function made - the picture loop, the bed,

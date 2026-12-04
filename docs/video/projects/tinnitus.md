@@ -947,6 +947,12 @@ Facebook's 18.7K on Wild Echoes was a one-off (the next two took 19 and
 34). Sessions stay at an hour - it costs nothing and holds the
 watch time - and the sound is the lever (E25 above).
 
+**An hour is listed as exactly 1:00:00 (the editor, 2026-12-04).** YouTube
+rounds a length up, so 20 ms over showed as 1:00:01 on eight of the first
+fourteen hours. `longform.asmr.mux` ends the audio 0.1s inside the piece and
+fails the build if any stream runs over. Judge a length with
+`media_length()`, not ffprobe's `duration`, which hides the overrun.
+
 ### Guides: a path, a box or a clock instead of the ring (E13, from 2026-11-03)
 
 `guide=` on `render_asmr_long` and `render_asmr_short` (`tinnitus/guides.py`)

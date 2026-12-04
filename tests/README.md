@@ -50,6 +50,7 @@ What they cover:
 | `test_script_check.py` | `tools/script_check.py` flags what the docs forbid and passes the honest sentence; every project script still imports and writes nothing on import; `ticker_card` never saves in stand-in fonts |
 | `test_search_opener.py` | the Search opener types on the shared rhythm |
 | `test_sfx_kits.py` | the per-site sound kits, and the cue set no kit may touch |
+| `test_session_length.py` | a session file never holds more media than its length, so YouTube lists an hour as 1:00:00 |
 | `test_special_cuts.py` | where the glitch and TV-static cuts are placed |
 | `test_shaderfx.py` | bloom glows only what is bright, a leak never darkens, aberration spares the centre, a vignette keeps the middle; no effect never makes a GL context |
 | `test_spotlight_ambience.py` | the spotlight's box fits the content; place-sound stays restrained |
