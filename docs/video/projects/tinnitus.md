@@ -869,7 +869,7 @@ Patterns used so far: 4-in/6-out (masking-breathing, rain, cat purr), 4-7-8
 orbit), 2:1 (tranquil zenith), coherent 6-6 (soft flames), triangle 4-4-4
 (fan noise), box again (pink noise), physiological sigh 3-1-6 (high
 frequency white noise), 4-6 on the clock (green noise), 4-6 on the ring
-(deep brown), 2:1 on the clock (crickets). Pick one off this
+(deep brown), 2:1 on the clock (crickets), 6-6 on the ring (soft white noise). Pick one off this
 list's tail, or a new one, rather than the last session's.
 
 ## The intro
@@ -894,6 +894,10 @@ Short.
 
 `luna` and not `mia`: SOFT chain, unhurried, no pitch shift. An explainer
 wants the reader who explains; this wants the one the listener settles under.
+
+**The outro never promises quiet or silence (2026-12-04).** When the bed
+fades, the listener's tinnitus is what is left, so "and then it will be
+quiet" is false for them and hard to hear last. Say the sound fades.
 
 ### Lead with a named masking noise (E25, from 2026-11-17)
 
@@ -987,7 +991,8 @@ clock), row 7 `fan-noise-444-breathing` (triangle 4-4-4, path), row 8
 `white-noise-sigh-breathing` (physiological sigh 3-1-6, path). **The
 queue is done.** Picked by taste since: `green-noise-46-breathing`
 (4-6, clock, 2026-11-25). Then `deep-brown-46-breathing` (4-6, ring, 2026-11-30), then
-`crickets-21-breathing` (2:1, clock, 2026-12-02). Use the published session cover as the layout reference for both formats. Go round again picking the exercise and guide by taste
+`crickets-21-breathing` (2:1, clock, 2026-12-02), then
+`soft-white-noise-66-breathing` (6-6, ring, 2026-12-04). Use the published session cover as the layout reference for both formats. Go round again picking the exercise and guide by taste
 (E13's verdict, `experiments.md`), never the same pair as the last
 session.
 

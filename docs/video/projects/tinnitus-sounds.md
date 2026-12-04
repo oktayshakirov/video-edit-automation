@@ -95,6 +95,7 @@ the DistroKid title in the ledger and the site's in the description.
 | Nature Inspired Sound Therapy (Earth's Lullaby) | River (track 2) | `river-sounds-55-breathing` (1 hour + Short, 5-5 breathing) | 2026-11-28 |
 | Colors of Calm | Deep Brown | `deep-brown-46-breathing` (1 hour + Short) | 2026-11-30 |
 | Nature Inspired Sound Therapy (Earth's Lullaby) | Crickets (track 4, fetched as `Crickets.mp3`; vault id `dbv0r`) | `crickets-21-breathing` (1 hour + Short, 2:1 on the clock) | 2026-12-02 |
+| Colors of Calm | Silver Veil (white noise; rendered from the album spec at 61 minutes) | `soft-white-noise-66-breathing` (1 hour + Short, 6-6 on the ring) | 2026-12-04 |
 
 **Not album tracks** (no row above takes them off the list):
 `478-breathing-white-noise` is generated white noise (`soundbed.Bed`);
@@ -119,7 +120,7 @@ that session's docstring** - that is how Rain was found to be used.
 | Water Sound Therapy | `/zen/water-sounds` | Zen Flow, Harmonious Waves, Serenity Stream, Dreamy Lagoon, Mystic Brook |
 | Nature Inspired Sound Therapy | `/zen/nature-sounds` | Waterfall, Crickets2 |
 | Notched Sound Therapy | `/zen/notched-sounds` | Tranquilify 5000 Hz, Harmonics 6000 Hz, Resonance 7000 Hz, Harmonics 8000 Hz, Tranquilify 9000 Hz - **whole album unused** |
-| Colors of Calm | `/zen/noise-colors` | Silver Veil, Grey Balance, Velvet Night. Released 2026-11. Generated, not recorded, so **render the track at the session's length, do not fetch or tile it** (below). Its spec's docstring has every track's measured bands |
+| Colors of Calm | `/zen/noise-colors` | Grey Balance, Velvet Night. Released 2026-11. Generated, not recorded, so **render the track at the session's length, do not fetch or tile it** (below). Its spec's docstring has every track's measured bands |
 
 **A generated album track is rendered at full length, not fetched
 (2026-11-21).** Colors of Calm's 10-minute masters were gone from the
@@ -156,6 +157,8 @@ comfort bed, titled "Green Noise" with comfort copy. Crickets (Earth's
 Lullaby) is a dense chorus, always on: 62% at 1-4 kHz (peak 3.3 kHz), 29%
 above 8 kHz, 1% at 4-8 kHz, 0.18% of 100ms windows below -50 dB (all in
 its fade-in) - a masking bed, titled "Cricket Sounds" with partial-masking
-copy and no claim on a high whistle. Run
+copy and no claim on a high whistle. Silver Veil (white noise)
+re-rendered to the spec's numbers (1.7 / 6.6 / 24.9 / 32.2 / 34.5), never
+below -28 dB in any 100ms window: a masking bed, titled "Soft White Noise". Run
 `band_energy` and the near-silent-window share on the file
 (`projects/tinnitus.md`, "A comfort session is not a masking session").

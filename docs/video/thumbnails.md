@@ -1262,6 +1262,17 @@ problem, not its clicks.
   number are `accent="sand"` and the headline `head_ink=(244, 236, 222)`.
   The editor asked for "a better neutral colour" than white and cyan.
 
+## A session cover can frame its look differently from the video (2026-12-04)
+
+The session cover puts its ring at 0.73 of the width and a scrim under the
+headline. A look composed round a centred guide loses its subject there: the
+first Soft White Noise cover was white birches in the video and plain grey at
+320px. `SilverBirchCover` (`session_looks/silver_birch_66.py`) is the same
+look with the clearing moved under the number, the lit trunks between it and
+the headline, and the colour and brightness lifted. Look at the cover at
+320px first; if the subject is gone, subclass the look for the cover. A
+three-word headline on the Short takes `size=150`, which stacks it in two rows.
+
 ## A Short's cover keeps everything inside the 3:4 band (2026-11-25)
 
 TikTok's profile grid shows a 9:16 cover cut to 3:4: 240 px go off the top
