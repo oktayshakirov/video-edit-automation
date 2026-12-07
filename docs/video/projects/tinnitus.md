@@ -824,6 +824,21 @@ of the frame height. `CricketBokeh`'s first Short put the cricket's head
 under the dial; it now sits below 0.82 h. Look at a guide frame of the
 Short, not only the look's still, before the hour render.
 
+**A shore look is mostly water (2026-12-07).** `MoonTide` first put the
+break at 0.74 of the height, a quarter of the frame in sand, and the
+editor's note was "the waves should go almost to the bottom, the sand half
+of what it is now, even 30%". It ships with the break at 0.91 (landscape)
+and 0.92 (Short), the sand a thin strip, and the run-up about half of
+that strip. A first reading, halving only the run-up, missed the point:
+the dead band of ground was the fault, not the motion.
+
+**A bright bed goes in lower too**: the same
+hour's surf hiss peaked at -0.1 dBFS at the default bed level and was
+asked down; `bed_lufs=` on both renderers, -24 / -27 for that pair,
+and on the long form `bed_peak=-6.0` too, since `loudnorm` alone left the
+crests at -2 dBFS. Check
+the peak (`ebur128=peak=true`) on any bed centred above 4 kHz.
+
 **A look that reads the breath must also build with `pattern=None`.** The
 session thumbnails call `looks.make(look, W, H, 60.0)` with no pattern, so a
 look that raises on a non-dividing period (`StarPulse` at 4-7-8 did) breaks
@@ -869,7 +884,8 @@ Patterns used so far: 4-in/6-out (masking-breathing, rain, cat purr), 4-7-8
 orbit), 2:1 (tranquil zenith), coherent 6-6 (soft flames), triangle 4-4-4
 (fan noise), box again (pink noise), physiological sigh 3-1-6 (high
 frequency white noise), 4-6 on the clock (green noise), 4-6 on the ring
-(deep brown), 2:1 on the clock (crickets), 6-6 on the ring (soft white noise). Pick one off this
+(deep brown), 2:1 on the clock (crickets), 6-6 on the ring (soft white noise), box on
+the clock (ocean waves). Pick one off this
 list's tail, or a new one, rather than the last session's.
 
 ## The intro
@@ -998,7 +1014,8 @@ clock), row 7 `fan-noise-444-breathing` (triangle 4-4-4, path), row 8
 queue is done.** Picked by taste since: `green-noise-46-breathing`
 (4-6, clock, 2026-11-25). Then `deep-brown-46-breathing` (4-6, ring, 2026-11-30), then
 `crickets-21-breathing` (2:1, clock, 2026-12-02), then
-`soft-white-noise-66-breathing` (6-6, ring, 2026-12-04). Use the published session cover as the layout reference for both formats. Go round again picking the exercise and guide by taste
+`soft-white-noise-66-breathing` (6-6, ring, 2026-12-04), then
+`ocean-waves-box-breathing` (box 4-4-4-4, clock, 2026-12-07). Use the published session cover as the layout reference for both formats. Go round again picking the exercise and guide by taste
 (E13's verdict, `experiments.md`), never the same pair as the last
 session.
 

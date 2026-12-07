@@ -561,6 +561,7 @@ def render_asmr_short(intro: list, outro: list, out: Path, workdir: Path,
                       low: Path | None = None, high: Path | None = None,
                       bed: soundbed.Bed | None = None,
                       bed_file: Path | None = None, bed_file_skip: float = 0.0,
+                      bed_lufs: float = -23.0,
                       cycles: int = 3, inhale: float = 4.0,
                       hold: float = 0.0, exhale: float = 6.0,
                       rest: float = 0.0, top: float = 0.0,
@@ -665,7 +666,7 @@ def render_asmr_short(intro: list, outro: list, out: Path, workdir: Path,
         bed_wav = workdir / "bed.wav"
         subprocess.run(
             ["ffmpeg", "-v", "error", "-y", "-i", str(raw),
-             "-af", "loudnorm=I=-23:TP=-2:LRA=7,afade=t=in:st=0:d=2.5,"
+             "-af", f"loudnorm=I={bed_lufs:g}:TP=-2:LRA=7,afade=t=in:st=0:d=2.5,"
                     f"afade=t=out:st={max(total - 3.5, 0):.2f}:d=3.5",
              "-ar", "48000", "-ac", "2", str(bed_wav)],
             check=True, capture_output=True)

@@ -490,6 +490,8 @@ def render_asmr_long(out: Path, workdir: Path, brand: Brand,
                      bed_files: tuple[Path, Path] | None = None,
                      bed_file: Path | None = None, bed_file_skip: float = 0.0,
                      bed_file_loop: bool = False, bed_file_xfade: float = 8.0,
+                     bed_lufs: float = -20.0,
+                     bed_peak: float | None = None,
                      intro: list | None = None, outro: list | None = None,
                      voice: str = "luna",
                      intro_at: float = 3.0, outro_at: float = 4.5,
@@ -579,6 +581,19 @@ def render_asmr_long(out: Path, workdir: Path, brand: Brand,
     length of the product. `bed_file_xfade` is the overlap; `soundbed.tile`
     explains why it is equal-power and `soundbed.seam_drop` is how to check a
     new source before shipping it.
+
+    **`bed_lufs` is the bed's level before the voice goes on, -20 by
+    default.** A bright hiss carries sharper peaks at the same loudness: the
+    ocean-waves hour reached -0.1 dBFS at -20 and the editor asked for the
+    bed lower (2026-12-07); it ships at -24. The Short's renderer takes the
+    same argument, -23 by default.
+
+    **`bed_peak` (dBFS) limits the bed's crests after that.** Lowering
+    `bed_lufs` alone did not move that hour's peak: single-pass `loudnorm`
+    runs dynamic and holds every crest at its own -2 dBTP ceiling whatever
+    the target, so the surf crashes stayed at -1.9. `bed_peak=-6.0` is what
+    brought them down. None (the default) leaves every shipped session as
+    it was.
     """
     workdir.mkdir(parents=True, exist_ok=True)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -649,7 +664,10 @@ def render_asmr_long(out: Path, workdir: Path, brand: Brand,
         ["ffmpeg", "-v", "error", "-y", "-i", str(wav),
          "-af", (f"afade=t=in:st=0:d={fade},"
                  f"afade=t=out:st={max(total - fade, 0):.2f}:d={fade},"
-                 f"loudnorm=I=-20:TP=-2:LRA=5"),
+                 f"loudnorm=I={bed_lufs:g}:TP=-2:LRA=5"
+                 + ("" if bed_peak is None else
+                    f",aresample=48000,alimiter=limit={10 ** (bed_peak / 20):.4f}"
+                    ":attack=5:release=80:level=disabled")),
          "-ar", "48000", "-ac", "2", str(faded)],
         check=True, capture_output=True)
 
