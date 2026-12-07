@@ -143,3 +143,63 @@ Who's the real handyman between you two? 🔧
 Which of you two keeps secrets better? 🤫
 
 #couplesgame #truthordare #couplegoals #datenight #relationshipquestions #couplestiktok
+
+## Batch four (22-30): batch three's recipe again
+
+Batch three's nine performed about evenly, so batch four repeats it: cold
+opens, the same nine looks in the same order, a "you or your partner" card
+first. Hook line and hashtags only.
+
+## love-swipe-22 (ember)
+
+Who would win a game of hide and seek right now, you or your partner? 🙈
+
+#couplesgame #truthordare #couplegoals #datenight #relationshipquestions #lovequiz
+
+## love-swipe-23 (wine)
+
+Who's more likely to accidentally set off an alarm? 🚨 Be honest.
+
+#couplesgame #truthordare #couplegoals #datenightideas #relationshipquestions #couplechallenge
+
+## love-swipe-24 (blush)
+
+Which of you decorates for the holidays harder? 🎄
+
+#couplesgame #truthordare #couplegoals #datenight #relationshipquestions #couplestiktok
+
+## love-swipe-25 (rosegold)
+
+Who does the grocery run better, and why? 🛒
+
+#couplesgame #truthordare #couplegoals #datenightideas #relationshipquestions #lovequiz
+
+## love-swipe-26 (noir)
+
+Which of you cries at the other's big wins? 🥹
+
+#couplesgame #truthordare #couplegoals #datenight #relationshipquestions #couplechallenge
+
+## love-swipe-27 (crimson)
+
+What scares your partner more: spiders, heights or public speaking? 🕷️
+
+#couplesgame #truthordare #couplegoals #datenightideas #relationshipquestions #couplestiktok
+
+## love-swipe-28 (velvet)
+
+Your partner in school: teacher's pet, class clown or quiet observer? 🎒
+
+#couplesgame #truthordare #couplegoals #datenight #relationshipquestions #lovequiz
+
+## love-swipe-29 (copper)
+
+Sweet, salty, sour or spicy: which one is your partner? 🌶️
+
+#couplesgame #truthordare #couplegoals #datenightideas #relationshipquestions #couplechallenge
+
+## love-swipe-30 (noirgold)
+
+What's your partner's hidden "old person" habit? 👵
+
+#couplesgame #truthordare #couplegoals #datenight #relationshipquestions #couplestiktok

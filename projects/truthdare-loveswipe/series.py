@@ -34,6 +34,11 @@ So every batch-three video is a cold open, sits on a warm or dark ground
 (three repeats of the winners, six new looks in the same family), and opens
 on a judge-your-partner card ("you or your partner", "which of you"). One
 video per look, so this is still a small sample: read it as a direction.
+
+**Batch four (22-30, 2026-12-07): the same recipe.** The editor reported that
+batch three's nine performed about equally, so no look or card style won.
+Batch four repeats batch three: cold opens, the same nine looks in the same
+order, and a judge-your-partner card first. Only the cards are new.
 """
 
 from dataclasses import replace
