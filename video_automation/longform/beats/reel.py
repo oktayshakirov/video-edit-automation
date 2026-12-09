@@ -110,6 +110,7 @@ class _Media:
     def __init__(self, path, offset: float = 0.0):
         self.path = Path(path) if path else None
         self.offset = offset
+        self.rate = 1.0
         self.still = None
         self.cap = None
         if self.path is None or not self.path.exists():
@@ -131,7 +132,10 @@ class _Media:
             return self.still
         if self.cap is None:
             return None
-        want = int(max(0.0, t + self.offset) * self.fps) % self.count
+        want = int(max(0.0, t * self.rate + self.offset) * self.fps)
+        # A clip given a rate is played through once and rests on its last
+        # frame; the others loop.
+        want = min(want, self.count - 1) if self.rate != 1.0 else want % self.count
         if want < self.pos:                 # looped, or asked for an earlier frame
             self.cap.release()
             self._open()
@@ -262,12 +266,18 @@ class Reel(Beat):
             self.TRAVEL, self.ENTER = 1.0, 1.1
         if "travel" in (options or {}):
             self.TRAVEL = float(options["travel"])
+        if "dive" in opts:
+            # A quicker way into the card (2026-12-07: "a shorter transition").
+            self.ENTER = float(opts["dive"])
+        # `days`: a day badge per card, top right with 📅, the title alone at
+        # the bottom (2026-12-07: "separate the day and title badges").
+        self.days = list(opts.get("days") or [])
         W, H = self.frame.size
         # **4:5 cards in 9:16.** A 16:9 card in a tall frame leaves two
         # thirds of a phone screen as empty backdrop; a portrait card fills
         # it and is a quarter the zoom to dive into. Footage is cover-cropped
         # to it, centred - the same crop a 9:16 clip shot takes.
-        self.card_w = int(W * (0.84 if self.portrait else 0.44))
+        self.card_w = int(W * (0.84 if self.portrait else float(opts.get("card", 0.44))))
         self.card_h = int(self.card_w * (1.25 if self.portrait else 9 / 16))
         self.pitch = int(self.card_w * 1.12)
         self.radius = max(8, int(W * 0.010))
@@ -279,6 +289,11 @@ class Reel(Beat):
         self.big_font = ImageFont.truetype(
             FONT_LABEL, int(min(self.card_w * 9 / 16, self.card_h) * 0.52))
         self.media = [_Media(m, off) for m, _, off in self.items]
+        # `rate`: {card index: speed} - a slow-motion clip played faster, so
+        # all of it fits the line (2026-12-09, the Short's coin flip: "play
+        # until the end", from the spin to the coin lying flat).
+        for i, r in (opts.get("rate") or {}).items():
+            self.media[int(i)].rate = float(r)
         for md in self.media:
             if md.still is not None:
                 md.still = _fit_still(md.still, self.card_w / self.card_h)
@@ -470,6 +485,39 @@ class Reel(Beat):
         layer.alpha_composite(pill, (int(cx - pill.width / 2),
                                      int(top - pill.height / 2)))
 
+    def _day(self, layer: Image.Image, text: str, left: float, top: float,
+             s: float, a: float) -> None:
+        """The day badge on a card's top left corner (2026-12-08: "move the
+        days badge on the left of the cards"): 📅 and the day, dark with white
+        type, so it never reads as a second title."""
+        if s <= 0.01 or a <= 0.01:
+            return
+        from ...core.vertical import emoji_image
+        f = self.lab_font
+        d = ImageDraw.Draw(layer)
+        bb = d.textbbox((0, 0), text.upper(), font=f)
+        cap = bb[3] - bb[1]
+        e = emoji_image("📅", int(self.lab_size * 1.05))
+        gap = self.lab_size * 0.32
+        pw = (bb[2] - bb[0]) + e.width + gap + self.lab_size * 1.0
+        ph = max(cap, e.height) + self.lab_size * 0.6
+        pill = Image.new("RGBA", (int(pw) + 2, int(ph) + 2), (0, 0, 0, 0))
+        pd = ImageDraw.Draw(pill)
+        pd.rounded_rectangle([0, 0, pw, ph], radius=int(ph * 0.26), fill=(12, 12, 16, 235),
+                             outline=(255, 255, 255, 200), width=2)
+        x = self.lab_size * 0.5
+        pill.alpha_composite(e, (int(x), int((ph - e.height) / 2)))
+        pd.text((x + e.width + gap, (ph - cap) / 2 - bb[1]), text.upper(), font=f,
+                fill=(255, 255, 255, 255))
+        if abs(s - 1.0) > 0.01:
+            pill = pill.resize((max(1, int(pill.width * s)), max(1, int(pill.height * s))),
+                               Image.BILINEAR)
+        if a < 1.0:
+            pill.putalpha(pill.getchannel("A").point(lambda v: int(v * a)))
+        # Over the corner, a fifth of it hanging off the card.
+        layer.alpha_composite(pill, (int(left - pill.width * 0.2),
+                                     int(top - pill.height * 0.35)))
+
     def _curve(self, out: Image.Image) -> Image.Image:
         W, H = self.frame.size
         if self._maps is None:
@@ -601,6 +649,10 @@ class Reel(Beat):
                                 # Gone early in a dive - a label growing
                                 # with the zoom reads as a fault.
                                 * keep ** 4)
+                    day = self.days[i] if i < len(self.days) else None
+                    if day:
+                        self._day(labels, day, x0, y0, pop * zoom,
+                                  min(1.0, lp * 2.0) * (0.55 + 0.45 * light) * keep ** 4)
 
         if keep > 0.02:
             # Blurred at a quarter size: a soft shadow has no detail to lose,

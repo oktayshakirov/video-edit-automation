@@ -24,6 +24,9 @@ def _dense(pts: list, step: float = 6.0) -> list:
         out += [(ax + (bx - ax) * k / n, ay + (by - ay) * k / n) for k in range(n)]
     return out + pts[-1:]
 
+GAIN = (74, 200, 120)
+LOSS = (235, 64, 52)
+
 class Timeline(Beat):
     """Dated events along a horizontal axis, **spaced by their real dates**.
 
@@ -170,18 +173,26 @@ class Chart(Beat):
     with a dropped rule to the axis and a caption. That second phase is the
     beat's whole payload: the line is context, the marker is the point.
 
-    payload: (series, title, marker, note)
+    payload: (series, title, marker, note, axis)
       series - [float, ...], any scale; it is normalised
       marker - index into `series`, or None for a line with no marked moment
+      axis   - optional dict (2026-12-09, his review: "on the bottom of the
+               chart add time stamps maybe and mark the half hour time
+               bracket we are talking about in red, use the finger pointer"):
+               `ticks` [(index, label)] under the axis; `band` (i0, i1,
+               label, reveal) - a red stretch of time with a bracket and its
+               label under the axis, and a 👈 on it, landing on that reveal;
+               `marker_at` - the reveal the marker lands on (default 1)
     """
 
     EMBLEM = False
 
     def __init__(self, series: list, title: str = "", marker: int | None = None,
-                 note: str = "", **kw):
+                 note: str = "", axis: dict | None = None, **kw):
         super().__init__(**kw)
         self.series = [float(v) for v in series]
         self.title, self.marker, self.note = title, marker, note
+        self.axis = dict(axis or {})
 
     def content(self, out: Image.Image, f: float) -> None:
         d = ImageDraw.Draw(out, "RGBA")
@@ -225,11 +236,52 @@ class Chart(Beat):
         d.line([(x0, y1), (x0 + (x1 - x0) * e, y1)],
                fill=br.primary + (90,), width=3)
 
+        n_pts = len(self.series)
+
+        def xat(i: float) -> float:
+            return x0 + (x1 - x0) * i / (n_pts - 1)
+
+        for i, label in self.axis.get("ticks", ()):
+            x = xat(i)
+            anchor = "la" if i <= 0 else "ra" if i >= n_pts - 1 else "ma"
+            d.line([(x, y1), (x, y1 + 10)], fill=br.primary + (int(150 * e),), width=3)
+            d.text((x, y1 + 16), label, font=_font(30), fill=br.ink + (int(190 * e),),
+                   anchor=anchor)
+
         # The line itself travels on the first reveal's span, so it is drawing
         # while the sentence that describes it is being spoken.
         p = self.span_p(0, f, cap=2.6)
         if p <= 0:
             return
+        band = self.axis.get("band")
+        finger = None
+        if band:
+            # A stretch of time in red: shaded over the plot, a bracket and its
+            # times under the axis, the finger right of it.
+            i0, i1, label, k = band
+            bp = self.due(k, k + 1, f)
+            if bp >= 0:
+                a = min(1.0, bp)
+                bx0, bx1 = xat(i0), xat(i1)
+                if bx1 - bx0 < 20:
+                    c = (bx0 + bx1) / 2
+                    bx0, bx1 = c - 10, c + 10
+                d.rectangle([bx0, y0, bx1, y1], fill=LOSS + (int(80 * a),))
+                for bx in (bx0, bx1):
+                    d.line([(bx, y0), (bx, y1)], fill=LOSS + (int(230 * a),), width=3)
+                d.line([(bx0, y1 + 2), (bx0, y1 + 12), (bx1, y1 + 12), (bx1, y1 + 2)],
+                       fill=LOSS + (int(255 * a),), width=4)
+                # A tall frame is narrow: the times sat on the day ticks' row and
+                # ran into "Day 19" / "Day 20" (2026-12-09). There they go a row
+                # lower, on a short stem from the bracket.
+                ly = y1 + 16
+                if fr.h > fr.w:
+                    ly = y1 + 62
+                    cx = (bx0 + bx1) / 2
+                    d.line([(cx, y1 + 12), (cx, ly - 4)], fill=LOSS + (int(255 * a),), width=3)
+                d.text(((bx0 + bx1) / 2, ly), label, font=_font(32),
+                       fill=LOSS + (int(255 * a),), anchor="ma")
+                finger = (bx1 + 12, y1 - (y1 - y0) * 0.16, min(1.0, bp / 0.6))
         partial(d, pts, p, br.primary, 6)
 
         # A soft fill under the travelled part. Not decoration - it is what
@@ -243,12 +295,21 @@ class Chart(Beat):
                                             ).convert("RGB"), (0, 0))
             d = ImageDraw.Draw(out, "RGBA")
             partial(d, pts, p, br.primary, 6)
+        if finger:
+            # Over the fill, not under it.
+            from ...core.vertical import emoji_image
+            fx, fy, pop = finger
+            side = 58 if fr.h > fr.w else 66
+            im = emoji_image("👈", max(8, int(side * (0.5 + 0.5 * pop))))
+            out.paste(im, (int(fx), int(fy - im.height / 2)), im)
+            d = ImageDraw.Draw(out, "RGBA")
 
         if self.marker is None:
             return
         # Phase two: the marked moment, on its own reveal and only once the
         # line has actually reached it.
-        mp = self.due(1, 2, f)
+        k = self.axis.get("marker_at", 1)
+        mp = self.due(k, k + 1, f)
         reached = p >= self.marker / (len(pts) - 1)
         if mp < 0 or not reached:
             return
@@ -280,6 +341,250 @@ class Chart(Beat):
                 ty = my + 34 + (b - t)
             d.text((mx + dx, ty), self.note, font=nf,
                    fill=br.ink + (a,), anchor=anchor)
+
+
+class Race(Beat):
+    """Balances racing over the same days: one line each, the runner's icon at
+    its head with its name and its money, a day counter, the start line dashed.
+
+    Built for `claude-vs-whales` (2026-12-04): three accounts, real daily
+    balances. `chart` draws one line and hides its scale on purpose; here the
+    money is the point, and who is in front changes.
+
+    Each caption travels the lines to the next day in `stops`, so one race can
+    be told over several shots: `since` is the day the shot opens on. The view
+    is as tall as the money on screen, so an early gap of $400 is readable and
+    the last day's fall has room.
+
+    payload: (runners, stops, title, since, lead, note)
+      runners - [(name, values, icon, colour)]; values one per day from day 0,
+                icon an image path or an emoji, colour RGB
+      stops   - the day each caption ends on
+      lead    - a runner's name to keep bright while the others dim, or ""
+      note    - small print under the title, for what its asterisk means
+      points  - [(caption, secs, name)]: a 👈 lands beside that runner's
+                label `secs` into the caption and glides to the next one
+                named, following the label while the lines still move
+                (2026-12-09, his review: "when we say bitcoin is first we
+                point at it, claude is last - we point at it ... dont overlap
+                with the price and icon ... move with them the finger")
+    """
+
+    EMBLEM = False
+
+    def __init__(self, runners: list, stops: list, title: str = "", since: float = 0,
+                 lead: str = "", note: str = "", points=None, **kw):
+        kw.setdefault("ground", "grid")
+        super().__init__(**kw)
+        self.runners, self.stops, self.title = runners, stops, title
+        self.since, self.lead, self.note = since, lead, note
+        self.points = list(points or [])
+
+    @staticmethod
+    def _value(values: list, day: float) -> float:
+        i = min(int(day), len(values) - 1)
+        j = min(i + 1, len(values) - 1)
+        return values[i] + (values[j] - values[i]) * (day - i)
+
+    def _icon(self, icon, size: int) -> Image.Image | None:
+        from ...core.vertical import emoji_image
+        if isinstance(icon, str) and not icon.startswith("/"):
+            return emoji_image(icon, size)
+        im = Image.open(icon).convert("RGBA")
+        im.thumbnail((size, size), Image.LANCZOS)
+        return im
+
+    def content(self, out: Image.Image, f: float) -> None:
+        fr, br = self.frame, self.brand
+        top = self.heading(out, self.title, f)
+        d = ImageDraw.Draw(out, "RGBA")
+        if self.note:
+            d.text((self.col[0], top - 20), self.note, font=_font(26), fill=br.ink + (170,))
+        day = float(self.since)
+        for i, stop in enumerate(self.stops):
+            day += (stop - day) * self.span_p(i, f, cap=self.CAP)
+
+        tall = self.portrait
+        x0, x1 = self.margin + 120, fr.w - self.margin - (300 if tall else 400)
+        y0, y1 = top + 60, fr.h - int(fr.h * 0.14)
+        if tall:
+            mid, ph = fr.h * 0.42 + (50 if self.note else 0), (fr.w - 2 * self.margin) * 1.0
+            y0, y1 = int(mid - ph / 2), int(mid + ph / 2)
+
+        # As wide as this shot's days, as tall as the money seen so far.
+        far = max(self.stops[-1], 1)
+        seen = [v for _, vals, _, _ in self.runners
+                for v in [*vals[:int(day) + 1], self._value(vals, day)]]
+        start = self.runners[0][1][0]
+        pad = max(start * 0.012, (max(seen) - min(seen)) * 0.12)
+        lo, hi = min(*seen, start) - pad, max(*seen, start) + pad
+
+        def at(k: float, v: float) -> tuple:
+            return (x0 + (x1 - x0) * k / far, y1 - (y1 - y0) * (v - lo) / (hi - lo))
+
+        e = self.open_p(f, 0.7)
+        sy = at(0, start)[1]
+        x = x0
+        while x < x0 + (x1 - x0) * e:
+            d.line([(x, sy), (min(x + 14, x1), sy)], fill=br.ink + (90,), width=2)
+            x += 26
+        d.text((x0 - 14, sy), f"${start:,.0f}", font=_font(28), fill=br.ink + (150,),
+               anchor="rm")
+        if self.note:
+            d.text((x1, y1 + 20), f"Day {int(round(day))}", font=_font(52 if tall else 46),
+                   fill=br.ink + (255,), anchor="rt")
+        else:
+            # The day on a badge, top right, bigger (2026-12-09: "add the day
+            # somewhere more obvious, maybe the top right and make the font a
+            # bit bigger"; it was plain text under the title).
+            left = self._day(out, f"Day {int(round(day))}")
+            # The three together beside it, moving with the lines (2026-12-09:
+            # "a small badge next to the day with the same style ... which
+            # shows the current total amount of money ... increase or decrease
+            # with the chart").
+            self._total(out, sum(self._value(v, day) for _, v, _, _ in self.runners),
+                        sum(v[0] for _, v, _, _ in self.runners), left)
+
+        heads = []
+        # **Both lines stay visible where they meet** (2026-12-07: "when
+        # lines overlap, make sure both are visible"): the first drawn is
+        # the widest and each one over it is narrower and a little see-through,
+        # so a line on top of another shows the one under it at its edges
+        # and through it. Each on its own layer: one RGBA line drawn
+        # straight on the frame darkens at every joint.
+        widths = (11, 7, 4)
+        for r, (name, vals, icon, col) in enumerate(self.runners):
+            pts = [at(k, vals[k]) for k in range(int(day) + 1)] + [at(day, self._value(vals, day))]
+            dim = bool(self.lead) and name != self.lead
+            lay = Image.new("RGBA", out.size, (0, 0, 0, 0))
+            ImageDraw.Draw(lay).line(pts, fill=col + (255,), joint="curve",
+                                     width=5 if dim else widths[min(r, 2)])
+            a = 0.43 if dim else (1.0 if r == 0 else 0.86)
+            if a < 1.0:
+                lay.putalpha(lay.getchannel("A").point(lambda v, k=a: int(v * k)))
+            base = out.convert("RGBA")
+            base.alpha_composite(lay)
+            out.paste(base.convert("RGB"))
+            heads.append([pts[-1][1], pts[-1], name, self._value(vals, day), icon, col, dim])
+        d = ImageDraw.Draw(out, "RGBA")
+        # The labels keep their order and never touch; each icon stays level
+        # with its label, a thin line back to the head of its own run.
+        gap = 112
+        heads.sort(key=lambda h: h[0])
+        for a, b in zip(heads, heads[1:]):
+            b[0] = max(b[0], a[0] + gap)
+        over = heads[-1][0] - (y1 - 30)
+        if over > 0:
+            heads[-1][0] -= over
+            for a, b in zip(reversed(heads[:-1]), reversed(heads)):
+                a[0] = min(a[0], b[0] - gap)
+        for ly, (hx, hy), name, val, icon, col, dim in heads:
+            a = 130 if dim else 255
+            lx = hx + 34
+            d.line([(hx, hy), (lx, ly)], fill=col + (a,), width=3)
+            d.ellipse([hx - 9, hy - 9, hx + 9, hy + 9], fill=col + (a,))
+            im = self._icon(icon, 72)
+            if im is not None:
+                out.paste(im, (int(lx), int(ly - im.height / 2)), im)
+                d = ImageDraw.Draw(out, "RGBA")
+            d.text((lx + 88, ly - 2), name, font=_font(30), fill=br.ink + (a,), anchor="ls")
+            # Money in profit green, a loss red - not the line's colour
+            # (2026-12-07: "green prices for profit").
+            start = self.runners[0][1][0]
+            money = (GAIN if round(val) > start else LOSS if round(val) < start
+                     else br.ink)
+            d.text((lx + 88, ly + 2), f"${val:,.0f}", font=_font(44), fill=money + (a,),
+                   anchor="lt")
+        self._point(out, f, {name: (lx, ly) for ly, (hx, hy), name, *_ in heads
+                             for lx in [hx + 34]})
+
+    def _day(self, out: Image.Image, text: str, emoji: str = "📅", right: float | None = None,
+             fill=(255, 255, 255), width_of: str | None = None) -> float:
+        """📅 and the day on a dark badge, the chapter cards' own (`reel._day`),
+        level with the title on the right. Returns the badge's left edge.
+        `width_of`: the text the badge is sized for, so a number that changes
+        never makes it jump."""
+        from PIL import ImageFont
+        from ...core.vertical import emoji_image
+        from .reel import FONT_LABEL
+        size = 58 if self.portrait else 66
+        f = ImageFont.truetype(FONT_LABEL, size)
+        d = ImageDraw.Draw(out, "RGBA")
+        bb = d.textbbox((0, 0), text.upper(), font=f)
+        wb = d.textbbox((0, 0), (width_of or text).upper(), font=f)
+        cap = bb[3] - bb[1]
+        e = emoji_image(emoji, int(size * 1.05))
+        gap = size * 0.32
+        pw = max(bb[2] - bb[0], wb[2] - wb[0]) + e.width + gap + size * 1.0
+        ph = max(cap, e.height) + size * 0.6
+        x = (self.frame.w - self.margin if right is None else right) - pw
+        y = self.head_y + 22 - ph / 2
+        d.rounded_rectangle([x, y, x + pw, y + ph], radius=int(ph * 0.26),
+                            fill=(12, 12, 16, 235), outline=(255, 255, 255, 200), width=2)
+        out.paste(e, (int(x + size * 0.5), int(y + (ph - e.height) / 2)), e)
+        d = ImageDraw.Draw(out, "RGBA")
+        d.text((x + size * 0.5 + e.width + gap, y + (ph - cap) / 2 - bb[1]), text.upper(),
+               font=f, fill=tuple(fill) + (255,))
+        return x
+
+    def _total(self, out: Image.Image, total: float, start: float, right: float) -> None:
+        """💰 and the three accounts' money together, left of the day: green
+        above where they started, red below."""
+        col = GAIN if round(total) > start else LOSS if round(total) < start else (255, 255, 255)
+        self._day(out, f"${total:,.0f}", "💰", right - (18 if self.portrait else 22), col,
+                  width_of="$0,000")
+
+    GLIDE = 0.35    # s the finger takes from one runner to the next
+
+    def _point(self, out: Image.Image, f: float, spots: dict) -> None:
+        """The finger right of the named runner's money, pointing back at it."""
+        if not self.points or not self.reveals:
+            return
+        t = self.at(f)
+        due = sorted((self.reveals[min(k, len(self.reveals) - 1)] + off, name)
+                     for k, off, name in self.points)
+        due = [(t0, n) for t0, n in due if t >= t0 and n in spots]
+        if not due:
+            return
+        from ...core.vertical import emoji_image
+        w = ImageDraw.Draw(out).textlength("$0,000", font=_font(44))
+
+        def spot(name):
+            lx, ly = spots[name]
+            return lx + 88 + w + 22, ly
+
+        t0, name = due[-1]
+        x, y = spot(name)
+        if len(due) > 1:
+            p = min(1.0, (t - t0) / self.GLIDE)
+            p = p * p * (3 - 2 * p)
+            px, py = spot(due[-2][1])
+            x, y = px + (x - px) * p, py + (y - py) * p
+        side = 58 if self.portrait else 66
+        pop = min(1.0, (t - due[0][0]) / 0.18)
+        im = emoji_image("👈", max(8, int(side * (0.5 + 0.5 * pop))))
+        out.paste(im, (int(x), int(y - im.height / 2)), im)
+
+    CAP = 3.0       # the longest one caption's travel takes
+
+    @classmethod
+    def draws(cls, payload, reveals, start: float, hold: float) -> list:
+        """(start, seconds) of every stretch where the lines move - for the
+        sound under them, `span_p`'s clock exactly."""
+        since, stops = float(payload[3]) if len(payload) > 3 else 0.0, list(payload[1])
+        rv = list(reveals or [])
+        out, day = [], since
+        for i, stop in enumerate(stops):
+            src = rv[i] if i < len(rv) else start
+            nxt = rv[i + 1] if i + 1 < len(rv) else start + hold
+            span = nxt - src
+            if abs(stop - day) > 0.01:
+                if span <= 0.08:
+                    out.append((src, 0.44))
+                else:
+                    out.append((src + 0.12, min(cls.CAP, max(0.5, span - 0.18))))
+            day = stop
+        return out
 
 
 class Audiogram(Beat):

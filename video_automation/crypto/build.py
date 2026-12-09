@@ -181,7 +181,7 @@ def _short_factory(shot: Shot, frame: Frame, brand: Brand = CRYPTO):
                          label=label, note=shot.note, begin=shot.clip_at,
                          ax=shot.clip_ax, ay=shot.clip_ay)
     if shot.graphic in ("grid", "steps", "bars", "logos", "chapter", "voice", "phones",
-                        "diagram", "dial", "split", "chart",
+                        "diagram", "dial", "split", "chart", "race",
                         "replicate", "pool", "reel", "post",
                         "spotlight", "blindsign", "spectrum",
                         "shares", "sweep", "mnemonic", "stake",
@@ -450,7 +450,8 @@ def card_cues(shots, total: float) -> list[tuple[float, str]]:
             cues += sound_cues(sh)
         elif sh.graphic == "scene":
             from ..longform.beats.scene import Scene
-            cues += Scene.clock(sh.payload, sh.reveals, sh.start, sh.hold).cues()
+            cues += Scene.clock(sh.payload, sh.reveals, sh.start, sh.hold,
+                                sh.marks).cues()
         elif sh.graphic == "chat":
             # A sound per message, the shot's own when it names one
             # (2026-12-03: "use the new sfx for sent message in the chats").
@@ -773,6 +774,12 @@ def _render_crypto_short(sentences: list, shots: list[Shot], out: Path,
             if sh.reveals is None:
                 from ..longform.plan import reveal_times
                 reveal_times(sh, starts, n)
+            if sh.graphic == "scene" and sh.marks is None:
+                sh.marks = [captions[first_cap[si] + k].speech_end
+                            for si in group for k in range(len(sentences[si]))]
+            if (sh.graphic == "bars" and sh.marks is None and len(sh.payload) > 2
+                    and (sh.payload[2] or {}).get("pointer")):
+                sh.marks = list(starts)
             # **Only a checklist has verdicts.** `grid` and `steps` draw no
             # marks, and giving them a `marks` list does not just waste work —
             # `_cues` reads the same list to place the cross and tick sounds, so
@@ -1020,7 +1027,9 @@ def _render_crypto_short(sentences: list, shots: list[Shot], out: Path,
         # checklist row is `(text, ok)` and a logo tile is `(slug, label, ok)`,
         # and unpacking a fixed shape here would have raised on the second one.
         cues = [(t, "tick" if item[-1] else "cross")
-                for sh in shots if sh.graphic and sh.marks
+                # A scene's marks are where its captions' voice ends, not verdicts.
+                for sh in shots if sh.graphic and sh.graphic not in ("scene", "bars")
+                and sh.marks
                 for t, item in zip(sh.marks, sh.payload[0])
                 if item[-1] is not None]
         cues += card_cues(shots, total)

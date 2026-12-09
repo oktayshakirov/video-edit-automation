@@ -526,6 +526,49 @@ must not bring that lead-in back when selecting recorded lines. This overview
 intentionally exceeds the default 30-50 second Short target to keep the exact
 sequence the editor selected.
 
+**A series in parts (claude-vs-whales, 2026-12-09).** His first pick was three
+Shorts on one shared ten-second opening (race, whales, skill or luck); after
+seeing them he replaced it with **the long form cut into parts that send the
+viewer on**: part 1 the long form's first 0:53 as it is (opening and rules),
+part 2 the first five seconds ("I gave Claude 1,000 dollars ...") then day one
+to "But was it skill, or was it luck?", part 3 the whales, part 4 the first
+five seconds then the 10,000 bots to "as a test, yes", ending on the "One good
+month doesn't make a good trader" screen. Every part but the last ends on a
+**whoosh into a big PART N card** ("Watch next", where it is - "on my
+channel"): an `Overlay` with `full=True` at the video's end
+(`claude-vs-whales-parts.py`, `end_card`). **The pause after the last word is
+`tail=`, not the last gap** (the engine ignores that one): at the default 1.2 s
+the card covered "good trader." - give `tail` the card's ~2.1 s plus a beat, and
+more where a clip should play out first (part 2's coin flip, a reel card given a
+`rate` so the slow motion lands before the card). A part may start a
+sentence at a later caption (`extra=` with the sentence's tail; shift its
+reveals down one). Long parts are fine - 50 s to 1:50.
+**Time only moves on a spoken marker** ("Day one", "Week two", "Day 30"):
+going from the opening straight to day 7 was confusing (2026-12-08). Two traps
+when cutting from the long form: **a drawn screen whose first layer waits for
+reveal 0 is black in a Short** (the long form had the caption there; the Short
+hides captions on drawn screens) - start something on the shot's first frame,
+and use `pop`, not `drop`, which falls from above the tall frame and is off
+screen for its first 0.3 s; and **an overlay's `until=` must name a line the
+Short keeps** (`react.apply` raises otherwise). Draw every portrait screen with
+its title once: the long form's heights can land a top item on the title.
+**His notes on the parts' first cut (2026-12-09), each now a rule:**
+- **A terminal take is rewritten for 9:16, not cropped.** The long form's 960 px
+  pseudo-code ran off both sides of the tall frame; the Short gets the same lines
+  narrower, comments on their own line (`RULES_V`, `viewport=(520, 470)`).
+- **A scene draws its layers in list order**: arrows listed before the cards they
+  join end up under the next card. List connectors after the cards.
+- **Labels that sit on an axis's tick row collide in 9:16** (the spike chart's
+  "13:45-14:15" on "Day 19"/"Day 20"): `plot.py` now drops a band's times a row
+  lower on a stem in a tall frame. Look for the same in any new chart.
+- **A clip that closes a part plays out before the PART card** ("leave the
+  spinning coin ... play until the end"): a reel card's `rate` speeds a slow-motion
+  clip so it lands in the time there is, and `tail=` holds for it.
+- **Emoji in a portrait checklist render as a box** ("To get rich 🤑"): strip them
+  in the Short, or check the frame.
+- **$1K-style stacked cards in 9:16**: the number at the long form's size touched
+  the icon; portrait cards take a smaller `num_size`.
+
 ## Recording
 
 What Oktay sends: **one file per script** (the long form and the Short each
@@ -783,6 +826,167 @@ scripts in one file):**
   (1010, 1200) from the transcript's "Everyone online" at 16:53.
 - **The take's numbers**: -33.7 LUFS, peaks -12.3 dBTP, the room 18 dB down in
   0.3 s - the same as before; the chain handles it, the advice stands.
+
+**The sixth recording (claude-vs-whales, 2026-12-06), found by `hear_check`:**
+
+- **A number at a line's end can lose its tail.** Whisper gave "1080" 0.54 s,
+  the matched span stopped with it, and both videos said "Claude ends with
+  1,000" (hear_check: `-[eighty]`, the Short "eight hundred"). The level
+  trace had his voice to 567.25 s; the pin ends past the trace, not past
+  Whisper. A number missing words at a line's end: read the trace first.
+- **A Short's line can match a shorter read elsewhere in the take.** "Claude
+  won the challenge. But one good month doesn't make a good trader" matched
+  the opener's "...one good month doesn't make a good trader" (62%, `not
+  said: "claude won the challenge but"`): a 50 ms caption and no voice. A low
+  match with its first words "not said" is that: pin the long form's span.
+- **A pin keeps no stumble cuts** (`takes[i].cuts = []`): a pinned span with
+  a retake in it needs a drop for the false start. Find it on the whole-take
+  transcript - a span transcribed alone collapses the repeat into one read.
+
+**His full review of claude-vs-whales (2026-12-07), 60 notes - the ones that
+are rules from now on:**
+
+- **Things land on the word.** The Claude icon on "Claude", the $1,000 on
+  "1,000", the whale on "whales". Split the line into captions where each
+  thing lands (`("I gave Claude", "1,000 dollars,", ...)`) and time the layer
+  with `("r", k)` (the caption starts) or `("e", k, off)` (its last word ends,
+  new in `beats/scene.py`).
+- **Colour carries the verdict.** A gain is green, a loss red, nothing white,
+  on every number: race prices (not the line's colour), pills, tiles and cards
+  (`tone="gain"/"loss"`), bars (`{"color": ...}`). A loss he asks for in green
+  is asked about, not done: the -$181M he first wanted green stayed red, his
+  call once asked (2026-12-07).
+- **The small print is on the opening and the end card only** - short ("Paper
+  account. Not financial advice."), small and dim (`alpha`). No asterisks in
+  the other titles; the race's day label takes the note's place.
+- **No grain on a screen take or a page in its window** (`filmfx.kind`).
+- **Gaps are 0.2 s between lines, 1.0 s after a chapter's lead**; a sentence
+  can start before its screen shows. Keep the written pauses where a meme
+  plays. His voice at 230 wpm (`TARGET_WPM`, was 219).
+- **A meme or a reaction ends past the cut, never before it** (`before=-0.05`
+  on `Overlay` and `Reaction`): at 0.12 s before, the old screen flashed back
+  for a few frames, four times in one video.
+- **His face as a meme sits in a window** (`Reaction(window=.46)`), the screen
+  blurred round it, not full frame. A GIF he sends beats a reaction take.
+- **Sounds he sent, in `core/sfx.py`**: `apple_pay` on money in, `money` on
+  a profit, `intro` at 0.0, `dramatic_reveal` (its hit at 2.5 s lands on the
+  new screen: `Shot(sfx=((0.0, "dramatic_reveal"),))`), `digital` under a
+  race's drawing lines (automatic), `crowd_cheer`, `wait_a_minute@1.2` (the
+  first phrase only: `cue@secs` cuts a sound), `thud_hit`, `clock_long` from
+  a word to the screen's end (`"sound_until"`).
+- **A repeated screen is not redrawn.** Question two to three keeps the cards
+  and moves the light (`question(..., fresh=False)`, card `unlit`), no
+  transition between them.
+- **Chapter cards**: bigger (`card: .54`), the title at the bottom, the day
+  on the top left with 📅 (`days`; top right until 2026-12-08), a quicker
+  dive (`dive: .6`).
+- **A word said twice is cut** - "lets check", "the whales" - and a number's
+  word is never cut ("dollars" at a line's end: pin past the trace).
+- **A drop and the automatic stumble cut can both take a retake.** "But
+  Bitcoin falls - But Bitcoin falls almost 10 percent": the drop took the
+  first, the stumble cut took the second, and neither was left (hear_check:
+  `-[but bitcoin]`). After adding a drop inside an unpinned line, pin the line
+  too: a pin keeps only the drops.
+- **A caption can time itself on a dropped retake.** Its words matched the
+  cut read, both edges snapped onto the cut, and "It bets on falling prices"
+  lasted 0.05 s while the chapter card held 1.5 s over the line. Words with no
+  length in the output are skipped now (`recorded`, the caption loop); a
+  caption under 0.1 s in the SRT is still worth a look.
+
+**His second review (2026-12-08), 40 notes - the rules in them:**
+
+- **A picture and its number land together.** The whale and its $1,000 on
+  "whales", with the money sound once - not the icon on its word and the money
+  on the caption before.
+- **Hold a screen until its animation is done.** The opener 1.5 s longer for
+  the days counting to 30 (`"count"` on a pill, `"{} day{s}"`); the "good
+  trader" underline 1.5 s more before the next line; "Right?" read for a second
+  before the meme. A written `Pause`, not a float: a float gap is capped at
+  0.75 s.
+- **A gap inside a sentence comes from the take** - the gaps list only sets
+  the pause between sentences. When he hears one ("0:11 so they sound like
+  one"), find the word edges with a 20 ms level trace and drop the silence,
+  leaving about 0.1 s. Mouth clicks before a word are -45 to -55 dB spikes in
+  that trace; drop up to 20 ms before the word's onset.
+- **A line moved away from where it was read is pinned.** The aligner keeps
+  the take's order; a pinned line read earlier than a line it now follows
+  aligns on its own (`align(free=)`).
+- **A number on its own is small; show the population.** "6 of 100 beat
+  Claude" is 100 robots with six lit and the count under them, not a 6% bar;
+  every robot count after it uses the same screen. 29 whales are 29 big people
+  under a title (`ratio` with `cols`).
+- **A pointer, not a highlight, for a range said aloud**: a finger beside the
+  values climbing from 40 to 100 (`bars` option `pointer`), off the bars and
+  the digits.
+- **Space before an overlay.** A meme that fits beside the screen goes in the
+  scene (the robot left, Dafoe right), not over it blurred.
+- **A screen with a picture that is not the point sits centred, then moves**
+  when the point lands (`"move"`, `"to"`: the channel page lifts for -$181M).
+- **Chapter sounds**: `cinematic_impact` on "Day zero", the violin softer
+  (`hell_violin*0.55`, new `cue*vol`) just before a chapter that turns, the
+  `dramatic_boomer` on "But was it skill". A meme's sound may run past it and
+  fade into the next screen (`money_2@6.7~1.1`, new `~fade`).
+- **The day badge sits on the card's left corner**; a struck item in a
+  checklist can keep only its X (`checklist` 4th payload item `False`).
+- **Caught in our own check, not his:** a big count's sub-line ("beat
+  Claude") under y .80 touches the caption - keep the count at y .70 or
+  higher in 16:9; and the camera circle (bottom right, about x .83-.97,
+  y .63-.86) clipped the hook's GIF corner - in the hook, keep pictures left
+  of x .85 or above y .62. A count that waits for 84 pops to finish gets 1.1 s
+  for all of them, so it is read before the meme after it.
+
+**His third review (2026-12-09), 22 notes - the rules in them:**
+
+- **Point at whoever is named.** On a race, a 👈 lands beside the runner's
+  money on its name and glides to the next one named, following the label
+  while the lines still move (`race(..., points=[(caption, secs, name)])`).
+  The day sits top right on the chapter cards' dark 📅 badge, bigger.
+- **A word he clipped comes from another read of the same line.** "1,000
+  dollar" took "dollars" from his earlier read of the opening (a 4-10 kHz
+  trace shows which read has the "s": energy there close to the whole
+  band's), laid over it with `Patch(file=recording.mp4)`. Same line, same
+  tone - better than the same word from another sentence.
+- **Whisper can end a word early, and then the gap clean-up eats its "s"**
+  ("38 dollars": Whisper stopped at 466.48, the "s" ran to 466.92 and went as
+  a breath). Put the take's own sound back with a `Patch` from and to the
+  same seconds.
+- **"The transition before a new section" is `chapter_riser`**, the crypto
+  and tinnitus one - not the violin. Its anchor is its hard stop on the cut.
+- **A meme's song starts on the joke, not on the meme**: money_2 from just
+  after "Right?", the GIF a second shorter, the song fading to nothing on the
+  next line (`{"kind": "sound", "at": -secs}` in an `Overlay`).
+- **A terminal for everyone**: pseudo code in plain words, typed with the
+  lines, one joke in it (`lock(rules)`, `if claude.changes(rules): say("Nice
+  try.")`, `pay(fee) 💸 # the exchange always wins`) - not a real shell
+  command nobody reads.
+- **A number for "the profit"**: said money gets its figure on screen, green,
+  beside who has it (+$117, the account's real day-12 balance).
+- **A creator named gets their page** in the gap before their numbers
+  (BentoBoi's channel, like Algovibes'); fireworks behind a win
+  (`{"kind": "fireworks"}` before the GIF); a checklist item can end in an
+  emoji ("To get rich 🤑"); `ask` takes a logo and `sound=False`.
+
+**His fourth review (2026-12-09, "almost perfect"), 9 notes - the rules in them:**
+
+- **Each account lands on its own "1,000"**, not on the end of its line: the
+  icon, its words and the money sound on "Another 1,000", the count running
+  until the line's last word ("crypto whales") - `count_until`.
+- **A reveal gets a shine**: a card's `shine` sweeps a glint across its number
+  and twinkles a sparkle (about 0.7 s), staggered across a row.
+- **A pop-up on a real page is hidden before filming** (`Browser(before=
+  [sp.wait(2.5), sp.js(...)])`); a panel with generated class names is found
+  by its own heading and the fixed box round it.
+- **A running figure gets its badge**: the race shows the three accounts
+  together (💰, green or red) left of the day, moving with the lines - and it
+  lands on the next screen's total ($2,741).
+- **A time said gets its time on the chart**: day marks under the axis, the
+  stretch named in red with its clock times and a 👈 (`chart` payload's fifth
+  item, `axis`); the marker's note lands on the words that say it
+  (`marker_at`).
+- **Point on drawn screens too**: a scene's `pointer` layer lands on each
+  target as it is named ("42 percent", "39 percent") and glides between them.
+- **Every named thing gets a picture in its gap** - Alpha Arena's own page
+  before the six AIs, like BentoBoi's and Algovibes'.
 
 ## Writing for him (2026-11-23)
 

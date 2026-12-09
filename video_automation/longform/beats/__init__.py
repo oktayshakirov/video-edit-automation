@@ -88,7 +88,7 @@ from .mnemonic import Mnemonic
 from .shares import Shares
 from .stake import Stake
 from .column import ChapterCard, Checklist, Compare, Quote, Stat
-from .plot import Audiogram, Chart, Spectrum, Timeline
+from .plot import Audiogram, Chart, Race, Spectrum, Timeline
 from .scale import Bars, Dial, Gauge
 from .post import Post
 from .reel import Reel
@@ -104,7 +104,7 @@ __all__ = [
     "ChapterCard", "Checklist", "Stat", "Compare", "Quote",
     "Grid", "Logos", "Steps", "Split", "Replicate", "Pool",
     "Bars", "Gauge", "Dial",
-    "Timeline", "Chart", "Spectrum", "Audiogram",
+    "Timeline", "Chart", "Race", "Spectrum", "Audiogram",
     "Callout", "Diagram", "Map", "Anatomy", "Quorum", "Reel", "Post",
     "Spotlight", "BlindSign", "Shares", "Sweep", "Mnemonic", "Stake",
     "Behind", "Pile", "Lookalike", "Airgap", "Relay", "Breach", "Reserve", "Ponzi", "Peers", "Honeypot",
@@ -132,6 +132,7 @@ BEATS = {
     "pool": Pool,
     "timeline": Timeline,
     "chart": Chart,
+    "race": Race,
     "map": Map,
     "anatomy": Anatomy,
     "spectrum": Spectrum,
@@ -201,7 +202,8 @@ _COUNT = {
     "pool": lambda p: 3,
     "timeline": lambda p: len(p[0]),
     # A line and its marked moment: two reveals, or one if nothing is marked.
-    "chart": lambda p: 2 if len(p) > 2 and p[2] is not None else 1,
+    "race": lambda p: len(p[1]),
+    "chart": lambda p: _chart_count(p),
     "map": lambda p: len(p[0]),
     "anatomy": lambda p: len(p[0]),
     # The sweep, then the notch - or, given a list of sounds, the sweep and
@@ -283,6 +285,18 @@ _COUNT = {
     # As many captions as the scene says it reads (`beats.scene`).
     "scene": _scene_count,
 }
+
+
+def _chart_count(p: tuple) -> int:
+    """One reveal for the line, one for the marker - and as many as its `axis`
+    asks for: a red band or the marker on a later caption (2026-12-09)."""
+    n = 2 if len(p) > 2 and p[2] is not None else 1
+    axis = (p[4] if len(p) > 4 else None) or {}
+    if axis.get("marker_at") is not None:
+        n = max(n, int(axis["marker_at"]) + 1)
+    if axis.get("band"):
+        n = max(n, int(axis["band"][3]) + 1)
+    return n
 
 
 def item_count(graphic: str, payload: tuple) -> int:

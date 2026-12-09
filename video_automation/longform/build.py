@@ -246,6 +246,18 @@ def _render_long(sections: list[Section], out: Path, workdir: Path,
                   for j, si in enumerate(group)
                   for k in range(skip if j == 0 else 0, len(sentences[si]))]
         reveal_times(sh, starts, n)
+        if sh.graphic == "scene" and sh.marks is None:
+            # Where each caption's voice stops: `("e", k, off)` in a scene
+            # lands on a phrase's last word (2026-12-07: "show 30 days when
+            # I say it", the money sound on "profit").
+            sh.marks = [captions[first_cap[si] + k].speech_end
+                        for j, si in enumerate(group)
+                        for k in range(skip if j == 0 else 0, len(sentences[si]))]
+        if (sh.graphic == "bars" and sh.marks is None and len(sh.payload) > 2
+                and (sh.payload[2] or {}).get("pointer")):
+            # A pointer that moves on a phrase reads the caption starts
+            # (2026-12-08: "a pointer at the 40s that goes up to the 100%").
+            sh.marks = list(starts)
         # `logos` carries optional verdicts on the same two-phase clock. Only
         # when the items actually have one — a plain lineup has no marks and
         # must not get a mark *sound* either.
@@ -915,10 +927,12 @@ def _cues(shots, total: float) -> list[tuple[float, str]]:
             cues += typewriter.cues(q, [sh.start + x for x in
                                         typewriter.schedule(q, Searchbar.TYPE_AT)])
         elif sh.graphic == "ask":
-            cues.append((min((sh.reveals or [sh.start])[0], sh.start + 0.15), "pop"))
+            if len(sh.payload) < 5 or sh.payload[4]:
+                cues.append((min((sh.reveals or [sh.start])[0], sh.start + 0.15), "pop"))
         elif sh.graphic == "scene":
             from .beats.scene import Scene
-            cues += Scene.clock(sh.payload, sh.reveals, sh.start, sh.hold).cues()
+            cues += Scene.clock(sh.payload, sh.reveals, sh.start, sh.hold,
+                                sh.marks).cues()
         elif sh.graphic in ("checklist", "compare", "stat", "quote",
                             "callout", "replicate", "pool"):
             for t in (sh.reveals or [])[:8]:

@@ -276,4 +276,25 @@ def extra_cues(sh, lesson: bool = True) -> list:
     kind = win if isinstance(win, str) else (win[0] if win else None)
     if kind in ("youtube", "player"):
         cues.append((sh.start - 0.05, "pan"))
+    if sh.graphic == "race":
+        # The digital sound while the lines draw, as long as they draw
+        # (2026-12-07): the 1.2 s sound again for a longer stretch, the last
+        # one cut to what is left.
+        from .plot import Race
+        for t0, dur in Race.draws(sh.payload, sh.reveals, sh.start, sh.hold):
+            k = 0.0
+            while dur - k > 0.25:
+                cues.append((t0 + k, f"digital@{min(1.12, dur - k):.2f}"))
+                k += 1.12
+    if sh.graphic == "say" and len(sh.payload) > 2:
+        from .story import Say
+        cues += Say.cues(sh.payload, sh.reveals, sh.start, sh.hold)
+    rv = list(sh.reveals or [])
+    for when, cue in getattr(sh, "sfx", ()) or ():
+        if isinstance(when, (int, float)):
+            cues.append((sh.start + float(when), cue))
+        else:
+            k = int(when[1])
+            base = rv[k] if k < len(rv) else sh.start
+            cues.append((base + (float(when[2]) if len(when) > 2 else 0.0), cue))
     return cues

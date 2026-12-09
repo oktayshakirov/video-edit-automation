@@ -91,7 +91,10 @@ invent topic-specific visual ideas per video (step 4), not a generic list.
    "ytsearch12:<query>"` and give their views, or say "no evidence"), the
    *Proof of Work* number we own, and which referral fits (section 7).
    Read `.claude/skills/videos-performance/videos.md` first once OktAI rows
-   exist.
+   exist. **Waiting on a result:** "I Built an AI Bot That Copies Crypto
+   Whales" is made only if `claude-vs-whales` does well on this channel (his
+   condition, 2026-12-04; he set no number, so ask him). It needs a 30-day
+   paper run first, not started: `~/Coding/wallet-scout/VIDEO-PLAN.md`.
 2. **Research.** Our own material first: the repo and its docs, git log,
    the video ledger, `~/Coding/audio-book-automation/projects/*/book/`
    (each book's `SOURCES.md` is already cited), the job-search shortlists,
@@ -280,7 +283,11 @@ The order the first video went in (why-ai-videos-feel-fake, 2026-11-25).
     cards. Examples on the cards must read without the video (a "THIS WILL
     SHOCK YOU" slop card, a real thumbnail of ours) - not a waveform or a
     robot. Offer him text options for the headline.
-15. **The Short covers - two per Short** (2026-12-03): YouTube's 1080x1920
+15. **A series in parts gets a cover per part** (2026-12-09,
+    claude-vs-whales): the same layout on each, a red `PART N` badge on top
+    and the part's own two-line headline - part 1 says the rules or the
+    idea, the others the part's subject (`claude-vs-whales-cover.py`,
+    `PARTS`). **The Short covers - two per Short** (2026-12-03): YouTube's 1080x1920
     and TikTok's own **3:4, 1080x1440**, each laid out for its frame, never
     one cropped to the other (`clean-storage-cover.py`: `youtube_short`,
     `tiktok`). He stands on the bottom edge, the prop beside him on a floor

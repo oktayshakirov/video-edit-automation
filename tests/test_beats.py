@@ -67,6 +67,8 @@ PAYLOADS = {
              "TO THE CREATOR", "nothing left to sell into", "A RUG PULL"),
     "timeline": ([("2009", "The first block is mined"),
                   ("2024", "Spot funds list in the US")], "WHY GAPS MATTER"),
+    "race": ([("Claude", [100, 96, 98, 103], "\U0001F916", (217, 119, 87)),
+              ("Whales", [100, 104, 99, 97], "\U0001F40B", (96, 165, 250))], [1, 3], "THE RACE"),
     "chart": ([12, 26, 58, 77, 64], "THE SHAPE", 3, "the turn"),
     "map": ([("Switzerland", 0.5, 0.34), ("Singapore", 0.76, 0.62)],
             "WHERE THE RULES ARE"),
@@ -301,7 +303,7 @@ def test_beat_renders_on_both_brands(name):
 # turns its track ninety degrees, `logos` lays a 2x2 - and that path has no
 # coverage at all from the landscape cases above.
 PORTRAIT = ["chapter", "checklist", "stat", "quote", "grid", "steps", "logos",
-            "timeline", "chart", "map", "spectrum", "dial", "diagram", "reel",
+            "timeline", "chart", "race", "map", "spectrum", "dial", "diagram", "reel",
             "post", "spotlight", "behind", "pile", "audiogram", "airgap",
             "breach", "diary", "reserve", "ponzi", "peers", "honeypot", "tiers"]
 

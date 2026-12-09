@@ -83,10 +83,16 @@ class Ask(Beat):
 
     TYPE = 1.3              # s the question takes to type
 
-    def __init__(self, emoji: str, question: str, note: str = "", **kw):
+    def __init__(self, emoji: str, question: str, note: str = "", plain: bool = False,
+                 sound: bool = True, **kw):
+        # `sound`: read by the build - False drops the pop under the icon (2026-12-09).
         kw.setdefault("ground", "grid")
         super().__init__(**kw)
         self.char, self.question, self.note = emoji, question, note
+        # `plain`: a smaller icon and the question typed, no lens over it
+        # (2026-12-07, his review: "smaller icon, no magnifier effect, just
+        # the sentence reveal").
+        self.plain = plain
 
     def content(self, out: Image.Image, f: float) -> None:
         W, H = self.frame.size
@@ -99,8 +105,22 @@ class Ask(Beat):
             return
         size = int(W * 0.30) if self.portrait else int(H * 0.30)
         cy_emoji = H * (0.32 if self.portrait else 0.33)
+        if self.plain:
+            size = int(size * 0.6)
+            cy_emoji = H * (0.38 if self.portrait else 0.40)
         s = max(0.05, _back(e))
-        if str(self.char).lower().endswith((".gif", ".webp", ".png", ".jpg")):
+        if str(self.char).lower().endswith((".png", ".jpg")):
+            # A logo in the emoji's place, unframed (2026-12-09: "instead of the
+            # emoji add claude icon").
+            cache = self.__dict__.setdefault("_picc", {})
+            if "im" not in cache:
+                pic = Image.open(str(self.char)).convert("RGBA")
+                pic.thumbnail((size, size), Image.LANCZOS)
+                cache["im"] = pic
+            pic = cache["im"]
+            im = pic if s > 0.999 else pic.resize(
+                (max(1, int(pic.width * s)), max(1, int(pic.height * s))), Image.BICUBIC)
+        elif str(self.char).lower().endswith((".gif", ".webp")):
             # A GIF in the emoji's place (2026-12-02: "instead of the
             # thinking emoji add the confused thinking gif").
             from .scene import _framed, _gif_frames
@@ -158,7 +178,7 @@ class Ask(Beat):
                    fill=MUTED + (int(255 * na),))
 
         # The lens glides along the typed words, then rests over the last.
-        if not boxes:
+        if not boxes or self.plain:
             return
         p = _smooth(min(1.0, max(0.0, (t - r0 - 0.4) / (self.TYPE + 0.6))))
         x0, y0, w0 = boxes[0]
@@ -577,14 +597,16 @@ class Chat(Beat):
 # ---------------------------------------------------------------------------
 
 class Tiles(Beat):
-    """payload: (items, title="") - items [(value, label, emoji)]. One
-    reveal per tile: square tiles, each an emoji, a big value, a label."""
+    """payload: (items, title="") - items [(value, label, emoji[, tone])]. One
+    reveal per tile: square tiles, each an emoji, a big value, a label.
+    `tone` "loss" / "gain": the value and the rim red or green (2026-12-07,
+    his review: "a red price and red borders")."""
 
     def __init__(self, items, title: str = "", **kw):
         kw.setdefault("ground", "grid")
         super().__init__(**kw)
         self.title = title
-        self.items = [tuple(i) + ("",) * (3 - len(i)) for i in items]
+        self.items = [tuple(i) + ("",) * (4 - len(i)) for i in items]
 
     def content(self, out: Image.Image, f: float) -> None:
         W, H = self.frame.size
@@ -606,16 +628,18 @@ class Tiles(Beat):
                       for i in range(n)]
         vf = _display(int(th * (0.20 if not self.portrait else 0.30)))
         lf = _font(int(th * (0.085 if not self.portrait else 0.17)))
-        for i, ((x, y), (value, label, emo)) in enumerate(zip(places, self.items)):
+        for i, ((x, y), (value, label, emo, tone)) in enumerate(zip(places, self.items)):
             e = self.due(i, n, f)
             if e < 0:
                 continue
             k = _back(min(1.0, e))
             cx, cy = x + tw / 2, y + th / 2
             w2, h2 = tw * k / 2, th * k / 2
+            tc = {"loss": (235, 64, 52), "gain": (74, 200, 120)}.get(tone)
             d.rounded_rectangle([cx - w2, cy - h2, cx + w2, cy + h2], radius=28,
-                                fill=GLASS + (240,), outline=self.brand.primary + (255,),
-                                width=3)
+                                fill=GLASS + (240,), outline=(tc or self.brand.primary) + (255,),
+                                width=6 if tc else 3)
+            ink = tc or INK
             if e < 0.9:
                 continue
             tt = t - (self.reveals[i] if self.reveals and i < len(self.reveals) else 0)
@@ -624,14 +648,14 @@ class Tiles(Beat):
                 if im is not None:
                     out.paste(im, (int(x + 40), int(cy - im.height / 2)), im)
                 tx = x + (40 + th * 0.62 if emo else 50)
-                d.text((tx, cy - vf.size * 0.62), value, font=vf, fill=INK + (255,))
+                d.text((tx, cy - vf.size * 0.62), value, font=vf, fill=ink + (255,))
                 d.text((tx, cy + vf.size * 0.48), label, font=lf, fill=MUTED + (255,))
             else:
                 im = _emoji(emo, int(th * 0.26), tt) if emo else None
                 if im is not None:
                     out.paste(im, (int(cx - im.width / 2), int(y + th * 0.12)), im)
                 d.text((cx, y + th * 0.47), value, font=vf, anchor="ma",
-                       fill=INK + (255,))
+                       fill=ink + (255,))
                 for k2, ln in enumerate(wrap(d, label, lf, tw * 0.86)[:3]):
                     d.text((cx, y + th * 0.74 + k2 * lf.size * 1.25), ln, font=lf,
                            anchor="ma", fill=MUTED + (255,))
@@ -653,13 +677,61 @@ class Ratio(Beat):
     `lit` a count or a (low, high) range, `kind` "wrong" / "right" / "".
     One reveal per row; its share lights person by person."""
 
-    def __init__(self, rows, title: str = "", n: int = 10, **kw):
+    def __init__(self, rows, title: str = "", n: int = 10, cols: int = 0, **kw):
         kw.setdefault("ground", "grid")
         super().__init__(**kw)
         self.title, self.n = title, n
+        # `cols`: one row drawn big - its label as a title over the people,
+        # who fill the frame in rows of `cols` (2026-12-08, "13 of 29": "the
+        # person icons bigger, take more place, the title text above, use the
+        # whole space").
+        self.cols = cols
         self.rows = [tuple(r) + ("",) * (4 - len(r)) for r in rows]
 
+    def _grid(self, out: Image.Image, f: float) -> None:
+        W, H = self.frame.size
+        t = self.at(f)
+        top = self.heading(out, self.title, f)
+        d = ImageDraw.Draw(out, "RGBA")
+        label, lit, note, kind = self.rows[0]
+        e = self.due(0, 1, f)
+        if e < 0:
+            return
+        a = min(1.0, e)
+        col = RED if kind == "wrong" else GREEN if kind == "right" else self.brand.primary
+        lo, hi = (lit, lit) if not isinstance(lit, (tuple, list)) else lit
+        tf = _display(96 if self.portrait else 84)
+        nf = _font(44 if self.portrait else 40)
+        y = top + (60 if self.portrait else 10)
+        # The title in white: the people carry the colour.
+        d.text((W / 2, y), label, font=tf, anchor="ma", fill=INK + (int(255 * a),))
+        y += tf.size * 1.15
+        if note:
+            d.text((W / 2, y), note, font=nf, anchor="ma", fill=MUTED + (int(255 * a),))
+            y += nf.size * 1.6
+        cols = max(1, min(self.n, self.cols if not self.portrait else (self.cols + 1) // 2))
+        nrows = math.ceil(self.n / cols)
+        bottom = H * (0.80 if self.portrait else 0.86)
+        s = min((W - 2 * self.margin) / (cols * 1.12), (bottom - y - 20) / (nrows * 1.22))
+        gx = (W - (cols * 1.12 - 0.12) * s) / 2
+        gy = y + 20 + max(0.0, (bottom - y - 20 - nrows * 1.22 * s) / 2)
+        tr = self.reveals[0] if self.reveals else self.start
+        for k in range(self.n):
+            r, c = divmod(k, cols)
+            last = min(cols, self.n - r * cols)
+            ix = gx + (c + (cols - last) / 2) * s * 1.12
+            iy = gy + r * s * 1.22
+            on = (t - tr - 0.25) / 0.06 - k
+            if k < math.floor(lo) and on > 0:
+                _person(d, ix, iy, s, col + (int(255 * a),))
+            elif k < math.ceil(hi) and on > 0:
+                _person(d, ix, iy, s, col + (int(110 * a),), outline=col + (255,), width=3)
+            else:
+                _person(d, ix, iy, s, (70, 70, 80, int(255 * a)))
+
     def content(self, out: Image.Image, f: float) -> None:
+        if self.cols and len(self.rows) == 1:
+            return self._grid(out, f)
         W, H = self.frame.size
         t = self.at(f)
         top = self.heading(out, self.title, f)
@@ -713,13 +785,46 @@ class Say(Beat):
     word: one phrase per caption (one reveal each), its words arriving across
     that caption's time. Words in `gold` are set in the brand colour.
 
-    Pair it with `Shot(subtitle=False)`: the words are the subtitle."""
+    Pair it with `Shot(subtitle=False)`: the words are the subtitle.
 
-    def __init__(self, phrases, gold=(), **kw):
+    `spans` (2026-12-07, his review: "one green underline under 'good month'
+    with green font, one red under 'good trader' with red font, the error
+    sound on the red one"): `[(phrase, first word, last word, colour,
+    sound or None)]` - those words in that colour and one underline under
+    all of them, drawn once the last has landed, its sound with it."""
+
+    LAND = 0.28         # a word's rise
+
+    def __init__(self, phrases, gold=(), spans=(), **kw):
         kw.setdefault("ground", "grid")
         super().__init__(**kw)
         self.phrases = [p.split() for p in phrases]
         self.gold = {g.lower().strip(",.") for g in gold}
+        self.spans = [tuple(x) for x in spans]
+
+    @staticmethod
+    def _word_at(phrases, reveals, start, hold, pi: int, wi: int) -> float:
+        rv = list(reveals or [])
+        r = rv[pi] if pi < len(rv) else start + hold * pi / max(1, len(phrases))
+        nxt = rv[pi + 1] if pi + 1 < len(rv) else min(r + 1.6, start + hold)
+        span = max(0.3, (nxt - r) * 0.8)
+        return r + span * wi / max(1, len(phrases[pi]))
+
+    @classmethod
+    def cues(cls, payload, reveals, start, hold) -> list:
+        phrases = [p.split() for p in payload[0]]
+        out = []
+        for pi, w0, w1, _col, sound in (payload[2] if len(payload) > 2 else ()):
+            if sound:
+                out.append((cls._word_at(phrases, reveals, start, hold, pi, w1) + cls.LAND,
+                            sound))
+        return out
+
+    def _span_of(self, pi: int, wi: int):
+        for sp in self.spans:
+            if sp[0] == pi and sp[1] <= wi <= sp[2]:
+                return sp
+        return None
 
     def content(self, out: Image.Image, f: float) -> None:
         W, H = self.frame.size
@@ -746,16 +851,14 @@ class Say(Beat):
         for words_in, width in lines:
             x0 = (W - width) / 2
             for (pi, wi, w), dx, ww in words_in:
-                r = rv[pi] if pi < len(rv) else self.start + self.hold * pi / max(1, len(self.phrases))
-                nxt = rv[pi + 1] if pi + 1 < len(rv) else min(r + 1.6, self.start + self.hold)
-                span = max(0.3, (nxt - r) * 0.8)
-                tw = r + span * wi / max(1, len(self.phrases[pi]))
-                e = (t - tw) / 0.28
+                tw = self._word_at(self.phrases, rv, self.start, self.hold, pi, wi)
+                e = (t - tw) / self.LAND
                 if e <= 0:
                     continue
                 a = min(1.0, e)
-                gold = w.lower().strip(",.!?") in self.gold
-                col = self.brand.primary if gold else INK
+                sp = self._span_of(pi, wi)
+                gold = sp is None and w.lower().strip(",.!?") in self.gold
+                col = tuple(sp[3]) if sp else self.brand.primary if gold else INK
                 rise = 22 * (1 - ease_out(a))
                 d.text((x0 + dx, y + rise), w, font=font, fill=col + (int(255 * a),))
                 if gold and a >= 1:
@@ -763,6 +866,19 @@ class Say(Beat):
                     uy = y + font.size * 1.30
                     d.line([(x0 + dx, uy), (x0 + dx + ww * max(0.0, u), uy)],
                            fill=self.brand.primary + (255,), width=5)
+                if sp:
+                    # One line under the whole span: this word's share of it,
+                    # the gap to the next word included, once the span's
+                    # last word has landed - so it draws left to right.
+                    t_last = self._word_at(self.phrases, rv, self.start, self.hold,
+                                           pi, sp[2]) + self.LAND
+                    n = sp[2] - sp[1] + 1
+                    u = (t - t_last) / 0.40 * n - (wi - sp[1])
+                    if u > 0:
+                        seg = ww + (space if wi < sp[2] else 0)
+                        uy = y + font.size * 1.30
+                        d.line([(x0 + dx, uy), (x0 + dx + seg * min(1.0, u), uy)],
+                               fill=tuple(sp[3]) + (255,), width=7)
             y += lh
 
 

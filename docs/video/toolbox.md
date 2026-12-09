@@ -42,6 +42,7 @@ and face, first person, "show the real thing").
 | Badges dropping onto products with a thud (`drop`) | `beats/story.Drop` | exchanges onto a coin | | stores onto the books |
 | A messenger chat with avatars, typing dots and emoji (`chat`) - jokes allowed | `beats/story.Chat` | | | "fix it pls" |
 | Square fact tiles: emoji, big value, label (`tiles`) | `beats/story.Tiles` | three numbers | three facts | the shape copied, the share kept |
+| Balances racing over the same days, icon and money at each head (`race`) | `beats/plot.Race` | coins or strategies over a month | | accounts against each other |
 | People lit for a share: "half" against "one in ten" (`ratio`) | `beats/story.Ratio` | a share of holders | a share of patients | a claim checked |
 | The line as big cinematic type, one word gold, no subtitle under it (`say`, `Shot(subtitle=False)`) | `beats/story.Say` | the verdict line | | the dramatic number |
 | Warning tone on a cut-out: red word, red room, error sound (`behind` `tone="warning"`) | `beats/behind.py` | a scam's promise | | "COPIED" |

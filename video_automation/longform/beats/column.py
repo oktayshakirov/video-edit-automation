@@ -515,6 +515,15 @@ def sorted_box(x0, y0, x1, y1):
     return [min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)]
 
 
+def tail_emoji(text: str) -> tuple[str, str]:
+    """("To get rich", "🤑") from "To get rich 🤑": the type has no emoji glyphs,
+    so a trailing emoji is drawn as a picture after the words (2026-12-09)."""
+    head, _, last = text.rpartition(" ")
+    if head and last and all(ord(c) > 0x2100 for c in last):
+        return head, last
+    return text, ""
+
+
 class Checklist(Beat):
     """The shorts' beat, relaid for a wide frame.
 
@@ -558,9 +567,12 @@ class Checklist(Beat):
     NOTE_SHARE = 0.75           # of the time to the next item the typing may take
 
     def __init__(self, items: list[tuple[str, bool]], title: str = "",
-                 flow: bool = False, **kw):
+                 flow: bool = False, strike: bool = True, **kw):
         super().__init__(**kw)
         self.items, self.title, self.flow = items, title, flow
+        # `strike=False`: a wrong item gets its X and no line through it
+        # (2026-12-08: "don't add line over picking coins, just the X").
+        self.strike = strike
         self.note = self.pic is None and not self.portrait
 
     def type_times(self, i: int) -> list[float]:
@@ -593,14 +605,21 @@ class Checklist(Beat):
             # White ink for every item, struck or not. Grey-on-dark was shipped
             # once and was not readable on a phone — the strike already says
             # "this does not count".
+            text, emo = tail_emoji(text)
             shadow_text(d, (x + gutter, y_in), text, font, self.brand.ink)
+            if emo:
+                from ...core.vertical import emoji_image
+                im = emoji_image(emo, 62)
+                out.paste(im, (int(x + gutter + d.textlength(text, font=font) + 16),
+                               int(y_in + 30 - im.height / 2)), im)
+                d = ImageDraw.Draw(out)
 
             m = self.marked(i, f)
             if m < 0:
                 continue
             colour = self.brand.primary if ok else self.brand.negative
             mark(d, x, y + 14, 44, ok, colour, progress=m)
-            if not ok:
+            if not ok and self.strike:
                 bbox = d.textbbox((x + gutter, y), text, font=font)
                 mid = (bbox[1] + bbox[3]) // 2
                 # Drawn from the left and arriving a touch after the cross, so
@@ -617,7 +636,8 @@ class Checklist(Beat):
         font = _font(self.NOTE_SIZE)
         n = len(self.items)
         probe = ImageDraw.Draw(out)
-        text_w = max(probe.textlength(t, font=font) for t, _ in self.items)
+        text_w = max(probe.textlength(tail_emoji(t)[0], font=font)
+                     + (self.NOTE_SIZE * 1.4 if tail_emoji(t)[1] else 0) for t, _ in self.items)
         cw = int(min(fr.w - 2 * 80, self.NOTE_MARGIN + 44 + text_w + 90))
         ch = n * self.NOTE_PITCH + 56 + 30
         x0 = (fr.w - cw) // 2
@@ -651,7 +671,15 @@ class Checklist(Beat):
             if k <= 0:
                 continue
             y = y0 + rise + 56 + i * self.NOTE_PITCH
-            part = text[:k]
+            # A trailing emoji lands as a picture once the words are typed.
+            plain, emo = tail_emoji(text)
+            if emo and k > len(plain):
+                from ...core.vertical import emoji_image
+                im = emoji_image(emo, int(self.NOTE_SIZE * 1.2))
+                layer.alpha_composite(im, (int(tx + d.textlength(plain, font=font)
+                                               + self.NOTE_SIZE * 0.28),
+                                           int(y + self.NOTE_SIZE * 0.62 - im.height / 2)))
+            text, part = plain, text[:min(k, len(plain))]
             shadow_text(d, (tx, y), part, font, br.ink + (255,), alpha=255)
             # Only the line typed last owns the caret: a finished line's
             # blink must not outlive the next line starting (it sat after
@@ -664,7 +692,7 @@ class Checklist(Beat):
             colour = br.primary if ok else br.negative
             mark(d, x0 + self.NOTE_PAD - 22, y + 26, 56, ok,
                  colour + (255,), progress=m)
-            if not ok:
+            if not ok and self.strike:
                 bb = d.textbbox((tx, y), text, font=font)
                 mid = (bb[1] + bb[3]) // 2
                 s = ease_out(min(1.0, (t - self.marks[i] - 0.05) / DRAW))

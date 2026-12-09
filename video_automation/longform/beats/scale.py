@@ -50,9 +50,13 @@ class Bars(Beat):
     EMBLEM = False
 
     def __init__(self, rows: list[tuple[str, float, str]], title: str = "",
-                 **kw):
+                 options: dict | None = None, **kw):
         super().__init__(**kw)
         self.rows, self.title = rows, title
+        # `{"color": rgb, "icon": emoji or picture}` (2026-12-07, his review:
+        # "a whale emoji before each whale label; green bars, they're
+        # profits").
+        self.opts = dict(options or {})
 
     def content(self, out: Image.Image, f: float) -> None:
         d = ImageDraw.Draw(out, "RGBA")
@@ -77,6 +81,9 @@ class Bars(Beat):
                   for _, _, v in self.rows if v), default=0.0)
         if vw:
             w -= int(vw) + 44
+        if self.opts.get("pointer"):
+            # Room for the finger beside the longest bar's value.
+            w -= int(label_font.size * 1.25 * value_font.size / label_font.size) + 50
         n = len(self.rows)
         notes = any(isinstance(r[0], tuple) for r in self.rows)
         note_font = _font(36 if self.portrait else 34)
@@ -95,13 +102,26 @@ class Bars(Beat):
             g = self.span_p(i, f, lead=0.06, cap=1.6)
 
             label, note = label if isinstance(label, tuple) else (label, "")
-            shadow_text(d, (x, y), label, label_font, self.brand.ink)
+            lx = x
+            icon = self.opts.get("icon")
+            if icon:
+                from ...core.vertical import emoji_image
+                side = int(label_font.size * 1.25)
+                if str(icon).startswith("/"):
+                    im = Image.open(icon).convert("RGBA")
+                    im.thumbnail((side, side), Image.LANCZOS)
+                else:
+                    im = emoji_image(icon, side)
+                out.paste(im, (int(x), int(y + label_font.size * 0.55 - im.height / 2)), im)
+                d = ImageDraw.Draw(out, "RGBA")
+                lx = x + im.width + 14
+            shadow_text(d, (lx, y), label, label_font, self.brand.ink)
             if note:
                 grey = (150, 150, 160)
                 if self.portrait:
                     shadow_text(d, (x, y + 52), note, note_font, grey)
                 else:
-                    nx = x + d.textlength(label, font=label_font) + 22
+                    nx = lx + d.textlength(label, font=label_font) + 22
                     shadow_text(d, (nx, y + 5), "-  " + note, note_font, grey)
 
             by = y + 58 + below
@@ -109,12 +129,47 @@ class Bars(Beat):
             # The track, so an unfilled bar still reads as "out of something".
             d.rectangle([x, by, x + w, by + bh], fill=(255, 255, 255, 26))
             bw = int(w * max(0.0, min(1.0, frac)) * g)
+            col = tuple(self.opts.get("color") or self.brand.primary)
             if bw > 1:
-                d.rectangle([x, by, x + bw, by + bh],
-                            fill=self.brand.primary + (235,))
+                d.rectangle([x, by, x + bw, by + bh], fill=col + (235,))
             if value:
-                shadow_text(d, (x + bw + 22, by - 8), value, value_font,
-                            self.brand.primary)
+                shadow_text(d, (x + bw + 22, by - 8), value, value_font, col)
+        self._pointer(out, d, self.at(f), x, w, top, pitch, below, value_font)
+
+    def _pointer(self, out, d, t, x, w, top, pitch, below, value_font) -> None:
+        """A finger beside the values that travels from row `from` to row
+        `to` (2026-12-08: "when we say between 40 - 100% have a pointer finger
+        point at the 40s and go up to the 100%, don't overlap the lines or
+        digits"). `{"pointer": {"from": 4, "to": 0, "at": (k, secs),
+        "wait": secs, "dur": secs}}` - it lands `at` seconds after caption k
+        starts, waits, then travels for `dur`."""
+        pt = self.opts.get("pointer")
+        if not pt or not self.marks:
+            return
+        k, off = pt.get("at", (0, 0.0))
+        t0 = self.marks[min(k, len(self.marks) - 1)] + off
+        if t < t0:
+            return
+        from ...core.vertical import emoji_image
+
+        def spot(i):
+            _, frac, value = self.rows[i]
+            bw = int(w * max(0.0, min(1.0, frac)))
+            by = top + i * pitch + 58 + below
+            vx = x + bw + 22 + d.textlength(value, font=value_font)
+            return vx + 22, by + 15
+
+        (x0, y0), (x1, y1) = spot(pt.get("from", len(self.rows) - 1)), spot(pt.get("to", 0))
+        p = (t - t0 - pt.get("wait", 0.35)) / max(0.1, pt.get("dur", 0.6))
+        p = 0.0 if p < 0 else 1.0 if p > 1 else p * p * (3 - 2 * p)
+        side = int(value_font.size * 1.25)
+        im = emoji_image(pt.get("char", "👈"), side)
+        pop = min(1.0, (t - t0) / 0.18)
+        if pop < 1.0:
+            im = im.resize((max(1, int(im.width * (0.5 + 0.5 * pop))),
+                            max(1, int(im.height * (0.5 + 0.5 * pop)))))
+        cx, cy = x0 + (x1 - x0) * p, y0 + (y1 - y0) * p
+        out.paste(im, (int(cx), int(cy - im.height / 2)), im)
 
 
 class Gauge(Beat):

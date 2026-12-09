@@ -38,6 +38,15 @@ class Reaction:
     sound: str = "impact"
     punch: float = 1.35         # zoom it punches in to (1.0 = none)
     centre: tuple = (0.48, 0.38)   # his face, as fractions of the source frame
+    # How long before the next line it ends. Negative: a hair past the cut,
+    # so the old screen never flashes back between it and the next one
+    # (2026-12-07, his review: "a couple of frames of the screen, remove
+    # them"; 0.12 before that).
+    before: float = -0.05
+    # A small window over the screen instead of the whole frame - this
+    # fraction of the frame's width, the screen blurred round it (2026-12-07:
+    # "the facecam in a smaller window, not full screen").
+    window: float = 0.0
 
 
 @dataclass
@@ -60,8 +69,10 @@ class Overlay:
     offset: float = 0.0
     # `anchor="end"`: how long before the next line it ends - more than the
     # 0.12 default leaves a break after it (2026-12-02: "add 1 sec break");
-    # negative runs it on over the next line (an explosion clearing).
-    before: float = 0.12
+    # negative runs it on over the next line (an explosion clearing). A
+    # hair past the cut by default (2026-12-07: "part of the previous clip
+    # shows again"; it was 0.12 before, which showed it).
+    before: float = -0.05
     # Blur the video under it, the screen it sits on still there behind
     # (2026-12-02: "add the gif over the previous line ... just blur it").
     blur: float = 0.0
@@ -157,7 +168,7 @@ def apply(video: Path, recording: Path, reactions: list[Reaction],
         # end is the next line's start: the reaction fills the pause and
         # ends just before that line (2026-12-01, the first cut put both
         # over the next sentence).
-        t = _at(srt, r.after) - r.dur - 0.12
+        t = _at(srt, r.after) - r.dur - r.before
         # The source crop at the output's aspect, around his face; the punch
         # in is a crop that tightens over the first 0.15 s, then holds.
         # Cover the frame from the source around his face, then punch in:
@@ -185,7 +196,19 @@ def apply(video: Path, recording: Path, reactions: list[Reaction],
         inputs += ["-itsoffset", f"{t:.3f}", "-i", str(clip)]
         idx = len([x for x in inputs if x == "-i"])      # 0 is the video
         lbl = f"v{k}"
-        chain.append(f"[{last}][{idx}:v]overlay=eof_action=pass:format=auto[{lbl}a]")
+        if r.window:
+            # Scaled down in a white rim, centred, over the screen blurred.
+            ww = int(W * r.window) // 2 * 2
+            wh = int(ww * H / W) // 2 * 2
+            rim = max(4, int(W * 0.005)) // 2 * 2
+            chain.append(f"[{last}]boxblur=luma_radius=14:luma_power=2"
+                         f":enable='between(t,{t:.3f},{t + r.dur:.3f})'[{lbl}z]")
+            chain.append(f"[{idx}:v]scale={ww}:{wh},pad={ww + 2 * rim}:{wh + 2 * rim}"
+                         f":{rim}:{rim}:white[{lbl}w]")
+            chain.append(f"[{lbl}z][{lbl}w]overlay=(W-w)/2:(H-h)/2-H*0.03"
+                         f":eof_action=pass:format=auto[{lbl}a]")
+        else:
+            chain.append(f"[{last}][{idx}:v]overlay=eof_action=pass:format=auto[{lbl}a]")
         last = f"{lbl}a"
         if r.caption:
             png = _caption_png(r.caption, W, H, work / f"c{k}.png")

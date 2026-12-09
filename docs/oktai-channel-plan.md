@@ -239,6 +239,12 @@ pillars (AI content, jobs, building with AI) and each has a number we
 already own. A row marked "Short" above becomes the Short of the pair whose
 long form covers it, or gets its own long form.
 
+**Waiting on a result: the whale-copying bot** ("I Built an AI Bot That Copies
+Crypto Whales", 2026-12-04). Made only if `claude-vs-whales` does well on this
+channel (his condition; he set no number, so ask him once it has results). It
+needs a 30-day paper run first, which has not started. The plan:
+`~/Coding/wallet-scout/VIDEO-PLAN.md`, "VIDEO 2". Do not suggest it before then.
+
 ### Behind the scenes: how we make everything (one pair each)
 
 Every pipeline we run is a long form, and its best moment is the Short.

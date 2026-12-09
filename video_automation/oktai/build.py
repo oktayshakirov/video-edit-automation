@@ -53,7 +53,9 @@ MEDIA = (".mov", ".mp4", ".m4v", ".m4a", ".wav", ".mp3", ".aiff", ".aif")
 # heard pace. Lines are trimmed to his speech now (`Recording.tight`), so their
 # words a minute measure higher - at 205 clean-storage came out 1.07x, not the
 # 1.14x he had approved.
-TARGET_WPM = 219
+# 230 since 2026-12-07 (claude-vs-whales review: "voice slightly faster overall"),
+# 219 before.
+TARGET_WPM = 230
 # The long form's subtitles: YouTube yellow, small, at the bottom (the
 # editor, 2026-11-23). The Short has its own captions.
 SUBTITLES = (255, 214, 10)

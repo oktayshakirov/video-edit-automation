@@ -923,7 +923,11 @@ one thing the fourteen before them cannot:
   a chart with a shape is a claim about behaviour, which does not. If the
   script needs the figure, that is a `stat`. The `marker` is the beat's actual
   payload — the line is context, and the marked moment on its own second
-  reveal is the point the sentence is making.
+  reveal is the point the sentence is making. Its x axis may carry time
+  (2026-12-09, OktAI): an optional fifth item `{"ticks": [(index, label)],
+  "band": (i0, i1, label, reveal), "marker_at": reveal}` puts labels under the
+  axis and a stretch of time in red, with its clock times and a 👈, on the
+  reveal that names it.
 - **`map` is a schematic and must stay one.** No coastlines, no borders, no
   projection: an accurate world map at 1920 is either unreadable or a
   licensing question. Positions are fractions of the plate, placed by eye.
@@ -2108,3 +2112,15 @@ Pass each constructor's positional arguments as the shot's `payload`.
 
 The same beats accept the current brand and frame; their caption-aligned
 reveal times come from the shot, as for the existing drawn graphics.
+
+## `race` - balances racing over the same days (2026-12-04)
+
+`payload: (runners, stops, title, since, lead, note)` (`note`: small print
+under the title), runners `[(name, values,
+icon, colour)]` with one value per day. Built for OktAI's `claude-vs-whales`:
+each caption moves the lines on to the next day in `stops`, so one race is told
+over several shots (`since` is the day the shot opens on), with each runner's
+icon, name and money at the head of its line. The view is as tall as the money
+on screen, so an early gap reads and the last day's fall has room. `lead` keeps
+one runner bright. `chart` stays the beat for one line and no scale. Works in
+9:16.

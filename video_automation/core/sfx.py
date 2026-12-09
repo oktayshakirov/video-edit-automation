@@ -460,6 +460,12 @@ LEVELS = {
     "windows_error": 0.85, "trash": 1.25, "success": 0.45,
     "fail_reaction": 0.70, "pop_oktai": 0.85, "fart": 1.80, "hell_violin": 1.30,
     "explosion": 0.55, "message_sent": 0.70, "clock_ticks": 1.75,
+    "apple_pay": 0.80, "money": 0.75, "intro": 0.70, "dramatic_reveal": 0.65,
+    "digital": 0.45, "crowd_cheer": 0.60, "wait_a_minute": 0.85, "thud_hit": 0.60,
+    "clock_long": 1.20,
+    # "Make it a bit louder, since it's a quiet sfx"; the money run "as loud
+    # as my voice" (its RMS against the voice's, both against the track peak).
+    "cinematic_impact": 1.40, "money_2": 4.50, "dramatic_boomer": 0.80,
     # The special cuts: heard, but under the voice - they mark a cut, they
     # do not interrupt the sentence on either side of it.
     "tv_static": 0.42, "tv_static_soft": 0.30, "glitch_cut": 0.32,
@@ -636,6 +642,29 @@ FILE_SFX = {
     # Two seconds of his ticking clock, faded (2026-12-03: "replace the
     # ticking clock sfx with the one I attached") - time passing.
     "clock_ticks": ("clock-ticks.mp3", 0.05, "clock"),
+    # His second kit (2026-12-07, the claude-vs-whales review), anchors
+    # measured: a card payment for a sum of money, coins for money landing,
+    # the video's first sound, the build-up whose hit (2.5 s) lands on a
+    # reveal with its echo after it, a data blip for a line drawing, a crowd
+    # for a win, "wait a minute" (its first phrase, `wait_a_minute@1.2`) and
+    # a thud for a confused look. The full ticking clock, nine seconds, for a
+    # stretch of time (`clock_long@2.4` cuts it to a screen).
+    "apple_pay": ("apple-pay.mp3", 0.05, "pop"),
+    "money": ("money.mp3", 0.20, "drop"),
+    "intro": ("intro.mp3", 0.0, "impact"),
+    "dramatic_reveal": ("dramatic-reversal-reveal.mp3", 2.50, "impact"),
+    "digital": ("digital.mp3", 0.05, "tick"),
+    "crowd_cheer": ("crowd-cheer.mp3", 0.30, "success"),
+    "wait_a_minute": ("wait-a-minute.mp3", 0.05, "impact"),
+    "thud_hit": ("thud.mp3", 0.30, "thud"),
+    "clock_long": ("clock-long.mp3", 0.05, "clock"),
+    # His third kit (2026-12-08): a quiet cinematic hit for a chapter's first
+    # word ("make it a bit louder"), a pile of coins and a cash register to
+    # run under a money meme (10 s, quiet for its first 0.4 s), and a short
+    # dramatic boom for a chapter that turns the story.
+    "cinematic_impact": ("cinematic-impact.mp3", 0.12, "impact"),
+    "money_2": ("money-2.mp3", 0.40, "drop"),
+    "dramatic_boomer": ("dramatic-boomer.mp3", 0.08, "impact"),
 }
 
 # Anchors for the synthesized sounds that do not start on their moment.
@@ -709,6 +738,23 @@ def mix(track: Path, out: Path, cues: list[tuple[float, str]],
               **_samples.MAKERS}
 
     for at, kind in cues:
+        # "cue@1.2": only its first 1.2 s, faded out over the last 0.15 s -
+        # "wait a minute ... use only the first part", the clock cut to the
+        # screen it ticks under (2026-12-07).
+        # "cue*0.6": at 0.6 of its level - the violin "not too loud" under a
+        # chapter card (2026-12-08). "cue@6.5~1.0": kept 6.5 s, the last 1.0 s
+        # faded - money under a meme that fades out into the next screen.
+        vol, fade = 1.0, 0.15
+        if "*" in kind:
+            kind, v = kind.rsplit("*", 1)
+            vol = float(v)
+        keep = None
+        if "@" in kind:
+            kind, keep = kind.split("@", 1)
+            if "~" in keep:
+                keep, fd = keep.split("~", 1)
+                fade = float(fd)
+            keep = float(keep)
         # An exempt cue takes neither the remap nor the kit's level - the
         # opener is the same sound on both channels. See `KIT_EXEMPT`.
         if kind in KIT_EXEMPT:
@@ -724,7 +770,13 @@ def mix(track: Path, out: Path, cues: list[tuple[float, str]],
             anchor = FILE_SFX[kind][1]
         else:
             raw, anchor = makers[kind](sr), ANCHOR.get(kind, 0.0)
-        clip = raw * peak * g * LEVELS.get(kind, 1.0)
+        clip = raw * peak * g * LEVELS.get(kind, 1.0) * vol
+        if keep is not None:
+            n = int((keep + anchor) * sr)
+            if n < len(clip):
+                clip = clip[:n].copy()
+                f = min(n, int(fade * sr))
+                clip[n - f:] *= np.linspace(1.0, 0.0, f)
         # `at` is when the clip's anchor lands, not when the clip starts. A
         # riser that must end on a card starts before it; near the top of the
         # timeline its front is trimmed rather than the cue dropped.

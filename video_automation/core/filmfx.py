@@ -304,6 +304,11 @@ def kind(shot) -> str:
     """Which policy row a shot takes."""
     if shot is None:
         return "beat"
+    if getattr(shot, "raw", False) or getattr(shot, "window", None):
+        # A screen take or a page in its window is the real thing: never
+        # grained (2026-12-07, his review: "never add grain to screen
+        # recordings or screenshots").
+        return "beat"
     if getattr(shot, "clip", None) is not None:
         return "footage"
     if shot.graphic == "chapter":

@@ -918,8 +918,13 @@ def _in_window(window, t: float) -> bool:
 
 def align(sentences: list[list[str]], words: list[dict],
           window: tuple | list | None = None,
-          free_from: float | None = None) -> list[Take]:
+          free_from: float | None = None, free: set | None = None) -> list[Take]:
     """One take per sentence, in order, preferring the last good one.
+
+    **`free`: sentences moved out of the order they were read in** (a
+    pinned line, 2026-12-08: "one good month doesn't make a good trader",
+    read in the opening, moved to the conclusion). They take their best read
+    and leave the in-order choice to the rest; their pin sets the span.
 
     **`free_from`: where pickups start** (lines read again or added after
     the take, joined on its end, 2026-11-24). A line with a good read there
@@ -1003,6 +1008,11 @@ def align(sentences: list[list[str]], words: list[dict],
                 fixed[si] = max(late, key=lambda c: (round(c[2] - c[4] / m, 2), c[0]))
         for si in fixed:
             cands[si] = cands[si] or [fixed[si]]
+
+    for si in free or ():
+        if cands[si] and si not in fixed:
+            m = len(sentences[si])
+            fixed[si] = max(cands[si], key=lambda c: (round(c[2] - c[4] / m, 2), c[0]))
 
     missing = [i for i, c in enumerate(cands) if not c]
     if missing:
@@ -2006,7 +2016,19 @@ def build_narration_recorded(sentences, workdir: Path, rec: Recording,
         word_chunk.append(owner)
 
     words = transcribe(rec.audio)
-    takes = align(sent_words, words, rec.window, rec.pickups_from)
+    # A pinned line read before a line it now follows is out of the take's
+    # order on purpose: it is aligned on its own (`align`, `free`).
+    at = {}
+    for key, (pa, _) in (rec.pins or {}).items():
+        i = next((k for k, sw in enumerate(sent_words) if sw == norm(key)), None)
+        if i is not None:
+            at[i] = float(pa)
+    free, top = set(), -1.0
+    for i in sorted(at):
+        if at[i] < top:
+            free.add(i)
+        top = max(top, at[i])
+    takes = align(sent_words, words, rec.window, rec.pickups_from, free=free)
     audio = load_audio(rec.audio)
     spans, joined = _bounds(takes, words, audio, gaps, rec.max_pause)
     if rec.refine:
@@ -2152,6 +2174,14 @@ def build_narration_recorded(sentences, workdir: Path, rec: Recording,
             s = src_to_out(edl, ws_, snap=True)
             e = src_to_out(edl, we_, snap=True)
             if s is None or e is None:
+                continue
+            if e - s < 1e-3 and src_to_out(edl, (ws_ + we_) / 2) is None:
+                # A word that was cut out (its read dropped as a retake)
+                # snaps both edges onto the cut: no length in the output.
+                # It is not this caption's word - "It bets on falling
+                # prices" matched the dropped retake and its caption lasted
+                # 0.05 s, the chapter card held 1.5 s over the line
+                # (2026-12-07).
                 continue
             times.setdefault(ci, []).extend([s, e])
         n = len(sent)

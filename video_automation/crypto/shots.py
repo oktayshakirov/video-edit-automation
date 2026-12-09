@@ -174,6 +174,10 @@ class Shot:
     # named mid-sentence ("the first mistake was | the picture") comes up on
     # the word, not before it (2026-11-23).
     cue: int | None = None
+    # Sounds of its own: `(when, cue)`, `when` seconds after the shot starts
+    # or `("r", k, off)` after its k-th caption starts (2026-12-07: the
+    # dramatic hit landing on the first race picture). `beats.lesson.extra_cues`.
+    sfx: tuple = ()
 
 
 def plan_shots(shots: list[Shot], spans: list[tuple[float, float]]) -> list[Shot]:
@@ -634,7 +638,7 @@ class ChecklistShot:
     POP = 0.14                  # an item's entrance
 
     def __init__(self, items: list[tuple[str, bool]], title: str = "",
-                 flow: bool = False,
+                 flow: bool = False, strike: bool = True,
                  backdrop: Path | None = None,
                  reveals: list[float] | None = None,
                  marks: list[float] | None = None,
@@ -653,6 +657,8 @@ class ChecklistShot:
         # Use it when the narration says the verdict itself ("Not the graphics
         # cards"), and leave it off when the narration only asks.
         self.flow = flow
+        # `strike=False`: the X alone, no line through the words (2026-12-08).
+        self.strike = strike
         self.reveals = reveals
         self.marks = marks
         self.start, self.hold = start, hold
@@ -733,7 +739,7 @@ class ChecklistShot:
             m = _ease_out(min(1.0, (t - due_mark) / self.DRAW))
             colour = br.primary if ok else br.negative
             _mark(d, 110, y + 16, 44, ok, colour, progress=m)
-            if not ok:
+            if not ok and self.strike:
                 bbox = d.textbbox((200, y), text, font=self.font)
                 mid = (bbox[1] + bbox[3]) // 2
                 # Drawn from the left, arriving a touch after the cross, so the

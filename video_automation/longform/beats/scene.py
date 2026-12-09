@@ -18,8 +18,9 @@ and cards, pills and characters floating over it.
 **Time** - `at` / `until` / `strike` are seconds after the shot starts, or
 `("r", k, off)`: `off` seconds after the shot's k-th caption starts (the
 payload's third element says how many captions it reads, so `reveals` holds
-exactly those), or `("end", off)`: before the shot's end - the written pause
-after a line, where a meme plays.
+exactly those), `("e", k, off)`: after the k-th caption's voice ends - its
+last word (2026-12-07), or `("end", off)`: before the shot's end - the
+written pause after a line, where a meme plays.
 
 **Place** - `x`, `y` are the layer's centre as fractions of the frame, `w`
 its width as a fraction of the frame's width; a Short overrides any of them
@@ -29,6 +30,12 @@ in `v` (`{"v": {"x": .5, "y": .3, "w": .8}}`). Sizes in px (`size`) are at a
 **Move** - `enter` ("pop", "drop", "fade", "rise", "none"), `exit` the same
 way out at `until`, `rot` degrees, `grow` (scale from, to) over the layer's
 life, `shake` (px from, to) - an earthquake that builds, `bob` px.
+
+**Count, shine, point** - a text's `count` = (from, to, secs, fmt) counts
+up as it lands, `count_until` (a time) stretches it to end on a word; a
+card's `shine` (a time) sweeps a glint across its number and twinkles a
+sparkle; a `pointer` layer's 👈 lands on each of its `targets` [(time, x, y)]
+in turn and glides between them (2026-12-09).
 
 **Sound** - `sound` is an `sfx` cue on the layer's first frame, `sounds` more
 `(time, cue)` pairs; a typed text (`type`) clicks per key like every card.
@@ -226,11 +233,12 @@ class Scene(Beat):
         self._tips: dict = {}
 
     @classmethod
-    def clock(cls, payload, reveals, start: float, hold: float) -> "Scene":
+    def clock(cls, payload, reveals, start: float, hold: float, marks=None) -> "Scene":
         """A scene with only its timing - enough for `cues()`, no drawing."""
         sc = cls.__new__(cls)
         sc.layers = [dict(l) for l in payload[0]]
         sc.reveals, sc.start, sc.hold = reveals, start, hold
+        sc.marks = marks
         sc.portrait = False
         sc._tips = {}
         return sc
@@ -248,6 +256,17 @@ class Scene(Beat):
             k = int(spec[1])
             base = rv[k] if k < len(rv) else self.start + self.hold * 0.5
             return base + (float(spec[2]) if len(spec) > 2 else 0.0)
+        if kind == "e":
+            # The k-th caption's last word: its voice ends here (`marks`,
+            # set by the build). Without them, just before the next caption.
+            k = int(spec[1])
+            ends = getattr(self, "marks", None) or []
+            if k < len(ends):
+                base = ends[k]
+            else:
+                rv = self.reveals or []
+                base = rv[k + 1] - 0.15 if k + 1 < len(rv) else self.start + self.hold - 0.3
+            return base + (float(spec[2]) if len(spec) > 2 else 0.0)
         if kind == "end":
             return self.start + self.hold + float(spec[1])
         raise ValueError(f"scene: bad time {spec!r}")
@@ -264,7 +283,12 @@ class Scene(Beat):
         for L in self.layers:
             t0 = self.when(L.get("at", 0.0))
             if L.get("sound"):
-                out.append((t0, L["sound"]))
+                cue = L["sound"]
+                if L.get("sound_until") is not None:
+                    # Cut to end on a time: the clock ticks from "30 days"
+                    # to the screen's end (2026-12-07).
+                    cue = f"{cue.split('@')[0]}@{max(0.2, self.when(L['sound_until']) - t0):.2f}"
+                out.append((t0, cue))
             if L.get("kind") == "text" and L.get("type"):
                 out += typewriter.cues(L["text"], self._type_times(L, t0))
             if L.get("strike") is not None and L.get("strike_sound", "cross"):
@@ -294,6 +318,15 @@ class Scene(Beat):
                 continue
             if kind == "flyers":
                 self._draw_flyers(out, L, t)
+                continue
+            if kind == "confetti":
+                self._draw_confetti(out, L, t, t0)
+                continue
+            if kind == "fireworks":
+                self._draw_fireworks(out, L, t, t0)
+                continue
+            if kind == "pointer":
+                self._draw_pointer(out, L, t)
                 continue
             sprite = self._sprite(L, t, t0)
             if sprite is None:
@@ -368,6 +401,7 @@ class Scene(Beat):
         wob = L.get("wobble")
         if wob:
             rot += wob * math.sin(life * 2.4 + hash(L.get("text", "")) % 7)
+        a *= float(L.get("alpha", 1.0))
         if a <= 0.01 or s <= 0.01:
             return
         im = sprite
@@ -381,6 +415,19 @@ class Scene(Beat):
             im.putalpha(im.getchannel("A").point(lambda v: int(v * a)))
         cx = self._get(L, "x", 0.5) * W + dx_in
         cy = self._get(L, "y", 0.5) * H + dy
+        mv = L.get("move")
+        if mv:
+            # Glides to `to` ({"x", "y"}, a Short's in `v`) from `move` =
+            # (time, secs) (2026-12-08: "bring the screenshot to the centre,
+            # when the price comes lift it with animation up").
+            tm = self.when(mv[0])
+            if t > tm:
+                p = _smooth((t - tm) / max(0.05, mv[1]))
+                to = self._get(L, "to") or {}
+                if "x" in to:
+                    cx += (to["x"] - self._get(L, "x", 0.5)) * W * p
+                if "y" in to:
+                    cy += (to["y"] - self._get(L, "y", 0.5)) * H * p
         tip = self._tips.get(id(L)) if L.get("kind") == "bubble" else None
         if tip is not None and L.get("tip"):
             # Placed by the tip of its tail, so the tail always lands on the
@@ -488,6 +535,17 @@ class Scene(Beat):
         size = int(self._get(L, "size", 96) * u)
         font = _display(size) if L.get("font", "display") == "display" else _heavy(size)
         text = L["text"]
+        cnt = L.get("count")
+        if cnt:
+            # Counts up to its value as it lands (2026-12-07: "a green,
+            # animated $1000"): `(from, to, seconds, "${:,.0f}")`.
+            a, b, secs, fmt = cnt
+            if L.get("count_until") is not None:
+                # Ends on a word, however long the line takes (2026-12-09:
+                # "go from 0 to 1000$ ... and end when we say crypto whales").
+                secs = self.when(L["count_until"]) - t0
+            p = ease_out(min(1.0, max(0.0, (t - t0) / max(0.05, secs))))
+            text = fmt.format(a + (b - a) * p)
         n = len(text)
         if L.get("type"):
             n = typewriter.shown(self._type_times(L, t0), t)
@@ -533,18 +591,34 @@ class Scene(Beat):
             im, _ = _shadowed(im, int(10 * u), 0.8)
         return im
 
+    def _pill_text(self, L: dict, t: float) -> str:
+        """The pill's words - counting through `count` = (from, to, secs, fmt)
+        from its first frame (2026-12-08: "make animation of 1 to 30 days while
+        the ticking sfx plays")."""
+        text = self._get(L, "text")
+        cnt = L.get("count")
+        if cnt:
+            a, b, secs, fmt = cnt
+            t0 = self.when(L.get("at", 0.0))
+            p = min(1.0, max(0.0, (t - t0) / max(0.05, secs)))
+            n = int(round(a + (b - a) * p))
+            # "{} day{s}": "1 day", "2 days" - no "1 days" on the first frame.
+            text = fmt.format(n, s="" if n == 1 else "s")
+        return text
+
     def _pill(self, L: dict, t: float) -> Image.Image:
         u = self.u
         st = self.when(L.get("strike"))
         struck = st is not None and t >= st
-        key = ("pill", self._get(L, "text"), L.get("size"), self.portrait,
-               min(1.0, (t - st) / 0.25) if struck else -1)
+        words = self._pill_text(L, t)
+        key = ("pill", words, L.get("size"), self.portrait,
+               min(1.0, (t - st) / 0.25) if struck else -1, tuple(L.get("bg", ())))
         if key in self._cache:
             return self._cache[key]
         size = int(self._get(L, "size", 52) * u)
         badge = L.get("kind") == "badge"
         font = ImageFont.truetype(DIN, int(size * 1.15)) if badge else _heavy(size)
-        text, emo = _emoji_split(self._get(L, "text"))
+        text, emo = _emoji_split(words)
         if badge:
             text = text.upper()
         bg = tuple(L.get("bg", RED if badge else self.brand.primary))
@@ -625,43 +699,146 @@ class Scene(Beat):
         W, H = self.frame.size
         hl = self.when(L.get("highlight"))
         dim = self.when(L.get("dim"))
-        lit = hl is not None and t >= hl
+        off = self.when(L.get("unlit"))
+        # `unlit`: the highlight moves on to the next card (2026-12-07: "just
+        # change the selected card", not a new screen).
+        lit = hl is not None and t >= hl and (off is None or t < off)
         dimmed = dim is not None and t >= dim
         key = ("card", L.get("number"), L.get("title"), lit, dimmed, self.portrait,
                int(t * 8) if L.get("animate_icon") else 0)
+        sh = self.when(L.get("shine"))
+        if sh is not None and sh <= t < sh + self.SHINE + self.SPARK:
+            return self._shine(L, key, t, t - sh)
         if key in self._cache:
             return self._cache[key]
         cw = int(self._get(L, "w", 0.22) * W)
         ch = int(self._get(L, "h", 0.56) * H)
         im = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
-        line = self.brand.primary if lit else (70, 70, 80)
+        # A card can carry its verdict: `tone` "loss" / "gain" colours its
+        # number and its rim (2026-12-07: "the bad pick card red, the next
+        # one green"); `num_color` / `line` set either by hand.
+        tone = {"loss": RED, "gain": GREEN}.get(L.get("tone"))
+        line = tuple(L.get("line") or (tone if tone else
+                                       self.brand.primary if lit else (70, 70, 80)))
         d.rounded_rectangle([0, 0, cw - 1, ch - 1], int(28 * u),
                             fill=PANEL + (238,), outline=line + (255,),
-                            width=max(3, int((6 if lit else 3) * u)))
+                            width=max(3, int((6 if lit or tone else 3) * u)))
         num = str(L.get("number", ""))
-        nf = _display(int(110 * u))
+        nf = _display(int(self._get(L, "num_size", 110) * u))
         d.text((cw / 2, ch * 0.06), num, font=nf, anchor="ma",
-               fill=self.brand.primary + (255,))
+               fill=tuple(L.get("num_color") or tone or self.brand.primary) + (255,))
         if L.get("icon"):
             from ...core.vertical import emoji_image
-            e = emoji_image(L["icon"], int(min(cw * 0.42, ch * 0.22)))
-            im.alpha_composite(e, (int((cw - e.width) / 2), int(ch * 0.36)))
-        tf = _heavy(int(L.get("title_size", 46) * u))
+            side = int(min(cw * 0.42, ch * 0.22))
+            if str(L["icon"]).startswith("/"):
+                e = Image.open(L["icon"]).convert("RGBA")
+                e.thumbnail((side, side), Image.LANCZOS)
+            else:
+                e = emoji_image(L["icon"], side)
+            im.alpha_composite(e, (int((cw - e.width) / 2), int(ch * 0.36 + (side - e.height) / 2)))
+        tf = _heavy(int(self._get(L, "title_size", 46) * u))
         y = ch * 0.66
         for ln in _wrap(L.get("title", ""), tf, cw * 0.86):
             d.text((cw / 2, y), ln, font=tf, anchor="ma", fill=INK + (255,))
             y += tf.size * 1.15
-        sf = _font(int(L.get("sub_size", 30) * u))
+        sf = _font(int(self._get(L, "sub_size", 30) * u))
         y += sf.size * 0.4
         for ln in _wrap(L.get("sub", ""), sf, cw * 0.84):
             d.text((cw / 2, y), ln, font=sf, anchor="ma", fill=MUTED + (255,))
             y += sf.size * 1.25
         if dimmed and not lit:
             im.putalpha(im.getchannel("A").point(lambda v: int(v * 0.45)))
+        self._cache[("flat",) + key] = (im, (cw / 2, ch * 0.06), nf, num)
         im, _ = _shadowed(im, int(18 * u), 0.6)
         self._cache[key] = im
         return im
+
+    SHINE = 0.42    # s the glint takes across the number
+    SPARK = 0.30    # s the sparkle twinkles after it
+
+    def _shine(self, L: dict, key: tuple, t: float, e: float) -> Image.Image:
+        """The card with a glint sweeping across its number, then a sparkle
+        at its top right - the reveal shine (2026-12-09: "one short shining
+        effect in each 1K$ title for part of the second ... Like glazing
+        reflection going through it"). Two slanted bands of light, a wide
+        one and a thin one behind it, only on the glyphs; the number warms a
+        little as the light passes."""
+        if ("flat",) + key not in self._cache:
+            self._card({**L, "shine": None}, t)
+        flat, (nx, ny), nf, num = self._cache[("flat",) + key]
+        u = self.u
+        cw, ch = flat.size
+        mask = Image.new("L", (cw, ch), 0)
+        md = ImageDraw.Draw(mask)
+        md.text((nx, ny), num, font=nf, anchor="ma", fill=255)
+        l, tp, r, b = md.textbbox((nx, ny), num, font=nf, anchor="ma")
+        arr = np.asarray(flat).astype(np.float32)
+        m = np.asarray(mask).astype(np.float32) / 255.0
+        p = _smooth(min(1.0, e / self.SHINE))
+        if e < self.SHINE:
+            slant = 0.5
+            xs = np.arange(cw, dtype=np.float32)[None, :]
+            ys = np.arange(ch, dtype=np.float32)[:, None]
+            proj = xs + (ys - tp) * slant
+            bw = max(6.0, (r - l) * 0.16)
+            span = (r - l) + (b - tp) * slant
+            c = l - 2.5 * bw + (span + 5 * bw) * p
+            band = (np.exp(-((proj - c) / bw) ** 2)
+                    + 0.75 * np.exp(-((proj - (c - 2.4 * bw)) / (bw * 0.32)) ** 2))
+            k = np.clip(band, 0, 1) * m * 0.95
+            warm = 0.18 * math.sin(math.pi * p) * m
+            arr[..., :3] = arr[..., :3] * (1 - k[..., None]) + 255.0 * k[..., None]
+            arr[..., :3] = arr[..., :3] * (1 - warm[..., None]) + 255.0 * warm[..., None]
+        im = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
+        im, pad = _shadowed(im, int(18 * u), 0.6)
+        q = (e - self.SHINE * 0.7) / (self.SPARK + self.SHINE * 0.3)
+        if 0 < q < 1:
+            # The sparkle: a four-point star at the number's top right,
+            # growing and shrinking once as it turns, with a soft glow.
+            s = (b - tp) * 0.42 * math.sin(math.pi * q)
+            if s > 1:
+                cx, cy = pad + r - (r - l) * 0.04, pad + tp + (b - tp) * 0.08
+                lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+                ld = ImageDraw.Draw(lay)
+                rot = q * math.pi / 2
+                pts = []
+                for i in range(8):
+                    a = rot + i * math.pi / 4
+                    rr = s if i % 2 == 0 else s * 0.22
+                    pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+                ld.ellipse([cx - s * 0.45, cy - s * 0.45, cx + s * 0.45, cy + s * 0.45],
+                           fill=(255, 240, 200, 110))
+                lay = lay.filter(ImageFilter.GaussianBlur(max(2, s * 0.25)))
+                ImageDraw.Draw(lay).polygon(pts, fill=(255, 255, 255, 255))
+                im = im.copy()
+                im.alpha_composite(lay)
+        return im
+
+    def _draw_pointer(self, out: Image.Image, L: dict, t: float) -> None:
+        """A finger that lands on each target in turn and glides between
+        them: `targets` = [(time, x, y)], the fingertip at (x, y) - 👈 points
+        left, so it sits right of what it shows (2026-12-09: "point with the
+        finger pointer to the 42% whale and the -39% as we mention them")."""
+        from ...core.vertical import emoji_image
+        W, H = out.size
+        due = [(self.when(a), x, y) for a, x, y in self._get(L, "targets")]
+        due = sorted(d for d in due if t >= d[0])
+        if not due:
+            return
+        t0, x, y = due[-1]
+        if len(due) > 1:
+            p = _smooth((t - t0) / L.get("glide", 0.35))
+            px, py = due[-2][1:]
+            x, y = px + (x - px) * p, py + (y - py) * p
+        pop = min(1.0, (t - due[0][0]) / 0.18)
+        size = int(self._get(L, "size", 66) * self.u * (0.5 + 0.5 * pop))
+        char = self._get(L, "char", "👈")
+        im = emoji_image(char, max(8, size))
+        # The fingertip on the target: 👈's is its left edge, 👆's its top.
+        ax = 0 if char == "👈" else im.width / 2
+        ay = 0 if char == "👆" else im.height / 2
+        _paste_clip(out, im, int(x * W - ax), int(y * H - ay))
 
     def _arrow(self, L: dict) -> Image.Image:
         u = self.u
@@ -753,6 +930,111 @@ class Scene(Beat):
                 im = im.copy()
                 im.putalpha(im.getchannel("A").point(lambda v: int(v * a)))
             _paste_clip(out, im, int(x - im.width / 2), int(y - im.height / 2))
+
+
+    # --- confetti ------------------------------------------------------------
+
+    def _draw_confetti(self, out: Image.Image, L: dict, t: float, t0: float) -> None:
+        """A burst from the frame's top, falling and turning (2026-12-07: the
+        winner reveal). `n` pieces, `life` seconds each, in the brand's
+        colours and the profit green."""
+        W, H = out.size
+        e = t - t0
+        if e < 0:
+            return
+        cols = L.get("colors") or [self.brand.primary, GREEN, (96, 165, 250), INK,
+                                   (255, 214, 10), (235, 64, 52)]
+        d = ImageDraw.Draw(out, "RGBA")
+        life = L.get("life", 3.2)
+        for i in range(int(L.get("n", 140))):
+            rng = random.Random(i * 6151 + 7)
+            delay = rng.uniform(0.0, L.get("spread", 0.6))
+            k = e - delay
+            if k < 0 or k > life:
+                continue
+            x0 = rng.uniform(-0.05, 1.05) * W
+            vx = rng.uniform(-0.12, 0.12) * W
+            vy = rng.uniform(0.18, 0.42) * H
+            # Thrown up a little, then falling with drag, swaying.
+            x = x0 + vx * k + math.sin(k * rng.uniform(2, 5) + i) * 18 * self.u
+            y = -0.06 * H - 0.22 * H * math.exp(-k * 3) + vy * k + 0.12 * H * k * k * 0.5 + 0.22 * H
+            y -= 0.22 * H
+            a = min(1.0, (life - k) / 0.5) * L.get("alpha", 1.0)
+            if a <= 0.02 or y > H + 20:
+                continue
+            w = rng.uniform(10, 18) * self.u
+            h = w * rng.uniform(0.35, 0.6) * abs(math.cos(k * rng.uniform(4, 9) + i))
+            ang = k * rng.uniform(-6, 6) + i
+            c, sn = math.cos(ang), math.sin(ang)
+            pts = [(x + dx * c - dy * sn, y + dx * sn + dy * c)
+                   for dx, dy in ((-w / 2, -h / 2 - 1), (w / 2, -h / 2 - 1),
+                                  (w / 2, h / 2 + 1), (-w / 2, h / 2 + 1))]
+            d.polygon(pts, fill=tuple(cols[i % len(cols)]) + (int(255 * a),))
+
+    # --- fireworks -----------------------------------------------------------
+
+    def _draw_fireworks(self, out: Image.Image, L: dict, t: float, t0: float) -> None:
+        """Rockets climb and burst into sparks that fall and fade, either side of
+        the middle (2026-12-09, his review: "add fireworks animation behind the
+        gif" - "It's working!"). Put it before the GIF in the layers so the GIF
+        covers its middle. `n` bursts over `spread` s, each spark `life` s."""
+        W, H = out.size
+        e = t - t0
+        if e < 0:
+            return
+        cols = [tuple(c) for c in (L.get("colors") or
+                                   [(255, 214, 10), GREEN, (96, 165, 250), (235, 64, 52),
+                                    (255, 140, 200), (255, 255, 255)])]
+        d = ImageDraw.Draw(out, "RGBA")
+        u = self.u
+        n, spread, life = int(L.get("n", 8)), L.get("spread", 2.4), L.get("life", 1.5)
+        rise = 0.32
+        for b in range(n):
+            rng = random.Random(b * 7919 + 13)
+            start = b * spread / max(1, n - 1) + rng.uniform(-0.08, 0.08)
+            k = e - start
+            if k < 0:
+                continue
+            side = -1 if b % 2 == 0 else 1
+            bx = W * (0.5 + side * rng.uniform(0.27, 0.43))
+            by = H * rng.uniform(0.16, 0.52)
+            if k < rise:                          # the rocket and its trail
+                p = 1 - (1 - k / rise) ** 2
+                y = H * 1.02 + (by - H * 1.02) * p
+                for j in range(6):
+                    r = (4.5 if j == 0 else 2.6) * u
+                    ty = y + j * 16 * u
+                    d.ellipse([bx - r, ty - r, bx + r, ty + r],
+                              fill=(255, 236, 190, max(0, 235 - 38 * j)))
+                continue
+            k -= rise
+            if k > life:
+                continue
+            fade = max(0.0, 1 - k / life) ** 1.3
+            reach = H * rng.uniform(0.21, 0.28) * L.get("size", 1.0)
+            m = int(L.get("sparks", 60))
+
+            def where(kk, ang, sp):
+                r = reach * sp * (1 - math.exp(-kk * 3.4))
+                return bx + math.cos(ang) * r, by + math.sin(ang) * r + 0.09 * H * kk * kk
+
+            for j in range(m):
+                ang = 2 * math.pi * j / m + rng.uniform(-0.06, 0.06)
+                sp = rng.uniform(0.7, 1.0)
+                c = cols[(b + (j % 4 == 0)) % len(cols)]
+                a = int(255 * fade)
+                # A streak from where the spark was a moment ago, a bright head on it.
+                x, y = where(k, ang, sp)
+                px, py = where(max(0.0, k - 0.09), ang, sp)
+                d.line([(px, py), (x, y)], fill=c + (int(a * 0.55),), width=max(2, int(3.4 * u)))
+                rad = (4.2 if k < 0.2 else 3.2) * u
+                d.ellipse([x - rad * 2.6, y - rad * 2.6, x + rad * 2.6, y + rad * 2.6],
+                          fill=c + (a // 4,))
+                d.ellipse([x - rad, y - rad, x + rad, y + rad], fill=c + (a,))
+            if k < 0.14:                          # the flash at the burst
+                fr = H * 0.05 * (1 - k / 0.14)
+                d.ellipse([bx - fr, by - fr, bx + fr, by + fr],
+                          fill=(255, 255, 230, int(150 * (1 - k / 0.14))))
 
 
 def _paste_clip(out: Image.Image, im: Image.Image, x: int, y: int) -> None:
