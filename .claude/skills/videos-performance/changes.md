@@ -9,6 +9,23 @@ as different cohorts.
 
 Keep an entry to what changed for the viewer and where the rule lives.
 
+## 2026-12-09 - the review: three tests closed into rules
+
+From the 12-07 review, on the editor's yes (`history/2026-12-07.md`). No
+change a viewer sees; the videos on either side are one cohort.
+
+- **The Short's first eight seconds is a rule, no longer E21 + E22**
+  (`shorts.md`): the lab held the split four runs running, 11 of 13
+  against 9 of 20.
+- **Crypto Shorts stay at 30-40s as the editor's length**; E17 retired
+  with no verdict (no curves at today's Shorts reach).
+- **A session leads with a sound named as people search it - a noise
+  colour or a nature sound - and prefers one the channel has no hour of
+  yet** (`projects/tinnitus.md`, the `video-tinnitus` skill). E25 retired
+  at 2 of 4; a second hour of an existing noise is on watch (Deep Brown,
+  Soft White at ~2.3% CTR).
+- No OktAI experiments yet (the editor, 12-09).
+
 ## 2026-12-04 - Sessions are listed at their exact length
 
 - Session long forms after `soft-white-noise-66` show 1:00:00, not 1:00:01
