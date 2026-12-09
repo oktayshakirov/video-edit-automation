@@ -73,14 +73,15 @@ and every choice below is yours to make from the docs. This is the run that
 made `brown-noise-478-breathing`, and it is how every session is made now:
 
 1. **The track.** The next unused row in
-   `docs/video/projects/tinnitus-sounds.md`. Pick by E25 first (while it
-   runs, a track that can be titled as a named noise - white, pink, brown,
-   rain - wins), then by variety: not the album or sound family of the last
-   session. Fetch it from DistroKid yourself by that doc's "Fetching the
-   next track"; ask for a file only if DistroKid cannot be reached.
+   `docs/video/projects/tinnitus-sounds.md`. Pick a track that can be titled
+   as a named sound people search - a noise colour or a nature sound
+   (`projects/tinnitus.md`, "Lead with a named masking noise", a rule since
+   2026-12-09) - and prefer a sound the channel has no hour of yet; then by
+   variety: not the album or sound family of the last session. Fetch it
+   from DistroKid yourself by that doc's "Fetching the next track"; ask for a file only if DistroKid cannot be reached.
 2. **Measure it** (`band_energy`, the near-silent share): masking or
-   comfort decides the title and the copy, and the name decides whether E25
-   applies. The measured noise names the title, not the album's blurb.
+   comfort decides the title and the copy. The measured noise names the
+   title, not the album's blurb.
 3. **The exercise and guide.** The "Next" row of the E13 queue in
    `projects/tinnitus.md` ("Guides"), with its `loop` and bookend lengths.
 4. **A new look** in `video_automation/tinnitus/session_looks/`, never

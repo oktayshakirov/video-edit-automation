@@ -160,8 +160,8 @@ the tinnitus myths quiz - each shipped after the rule it breaks.
 **Gate: run the retention check on both scripts (2026-11-10).** It times
 the opening from the script and flags what the curves punished: sentence 2
 starting before 4s, an opener with no `opener_holds=True`, a crypto Short
-outside 30-40s (E17), an article long form over 3:00 (E18). It also prints
-what the voice is saying at 5.5s, the stock share, and the last line
+outside 30-40s (the editor's length), an article long form over 3:00
+(E18). It also prints what the voice is saying at 5.5s, the stock share, and the last line
 running into the first, which is how the loop reads.
 
 ```bash

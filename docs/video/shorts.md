@@ -1367,17 +1367,30 @@ would go. Nothing is captioned under it. The build prints the new time.
 `tools/retention_check.py` prints both timings from the script and flags
 either one missing (`workflow.md`, step 2). They are estimates at 3.25
 words a second; the build's own "opener:" and "hook:" lines are exact.
-Both are being tested, not settled: `videos-performance` re-runs the
-splits on every curve (`retention_check.py --lab`), E21 and E22.
+**Settled 2026-12-09 (the editor's yes, review `history/2026-12-07.md`).**
+E21 and E22 are no longer tests: the lab kept the split for four runs
+running (11-17, 11-24, 12-07 and the 11-10 build) - sentence 2 at 4s+
+held on **11 of 13** Shorts (half-gone 22.3s, 10.4s a view) against 9 of
+20 (10.4s, 7.1s), and 4 of the 5 compliant Shorts built since held (One
+ear, Coffee, Logan Paul, Squid Game; not Hardware wallet). Necessary, not
+sufficient: Hardware wallet started sentence 2 at 4.5s and was half gone
+at 10.5s. The ledger's count of 8 a channel could not be reached at
+today's Shorts reach, so the lab is the evidence. `videos-performance`
+keeps re-running the split; if it ever flips, this rule is retired.
 
 ## Running from 2026-11-10: length and the loop, one per channel
 
 The goal is viewers who stay to the end (`retention.md`). Two tests run on
 article Shorts, one per channel so each is the only change on its channel:
 
-- **Crypto Shorts run 30-40 seconds (E17)** - about 85-110 spoken words.
+- **Crypto Shorts run 30-40 seconds** - about 85-110 spoken words.
   Keep the title question, sentence 2, the payoff beat and the close; cut
   the middle. Never shorten sentence 2 or the close to make the time.
+  This stays as the editor's length; E17, the test of it, was retired on
+  2026-12-09 without a verdict: 2 of 5 compliant curves in four weeks
+  (Hardware wallet 8.9s a view, Squid Game 9.1s), and the three 32-39s
+  Shorts since (Optimizely, Ponzi, Lost wallet) took 13-30 views, too few
+  for a curve.
 - **Tinnitus Shorts close on a line that hands back to the title (E16).**
   As the Short loops, the last line runs straight into the question on
   screen - "So next time it gets louder, ask yourself one thing." over a

@@ -930,13 +930,23 @@ for; a theme is a nice second layer, not the reason to click.
   the second layer, named second.
 - Measure the bed first (`tinnitus-sounds.md`): a track sold as white noise
   can measure as a comfort bed. A comfort bed is not titled as masking.
-- Judged in `videos-performance/experiments.md` E25. **All four built**
-  by 2026-11-22: Brown Noise, Fan Noise, Pink Noise, High Frequency
-  White Noise. Until E25 is read, a fifth session may still lead with a
-  named noise, but it does not count toward the test.
-  The fifth: `green-noise-46-breathing` (11-25, a comfort bed; green
-  noise has the biggest search pool of the colours, 'green noise sleep'
-  6.6-13.3M at the top).
+- **A rule since 2026-12-09** (the editor's yes, review
+  `history/2026-12-07.md`); E25 was retired without a clean verdict. Views
+  a day at 14 days against its line of 6.6: High Frequency White Noise
+  14.3, Brown 9.7, Pink 5.9, Fan 4.9 (a comfort hum) - 2 of 4, where 3
+  would have held. The themed Fireplace control took 5.2 and the themed
+  River 11.1 at 9 days, so the whole session line rose, not only the
+  named ones. What the read does show: the fastest sessions are named the
+  way people search - Green Noise 20.6 a day at 12 days with the most
+  impressions on the channel (1,796 at 8.63%), HF white 14.3, the 2:1
+  White Noise hour before them. **A nature sound named as searched
+  ("River Sounds", "Cricket Sounds") counts as a named sound**; a made-up
+  theme or an album track name does not lead.
+- **Watch, not yet a rule (two videos):** a second hour of a noise the
+  channel already has drew a third of the clicks - Deep Brown Noise 2.38%
+  (after Brown, 11-18) and Soft White Noise 2.33% (after two white-noise
+  hours), against 7-12% for sounds new to the channel. Prefer a sound the
+  channel has not had yet (grey noise, ocean waves) until the 14-day read.
 
 **One 8-hour sleep bed, as a probe.** The niche's biggest lane is the 9-10
 hour bed (2-5M views a video, 94-16,000x, `demand/tinnitus.md` 11-17

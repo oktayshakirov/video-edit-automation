@@ -15,7 +15,7 @@ is exhausted, with the date.
 - [x] crypto scams (2026-11-10) / [x] is crypto a scam (2026-11-24, famous sceptics' claims)
 - [ ] [named token] explained / is [token] a scam (2026-11-07: squid game, see branches)
 - [x] crypto wallet / seed phrase / self custody (2026-11-02, teardown `what-is-a-seed-phrase`)
-- [ ] how to not lose money in crypto
+- [x] how to not lose money in crypto (2026-12-07, mostly investing advice - closed; one loss story and a news hook open)
 - [x] what happens to crypto when you die (2026-10-25, no demand found)
 - [ ] who is satoshi nakamoto / crypto mysteries
 - [ ] crypto exchange collapse (FTX, Mt. Gox)
@@ -99,6 +99,7 @@ check that says if it was a channel win or a one-off (Open check in
 | How Did North Korea Take $6 Billion From Binance? (Short), update | 132 views, 124 minutes watched, opens 334% | Shorts feed | real replay: 56 seconds a view on a 50-second Short (11-10) |
 | Is the US Using Stablecoins to Reset Its Debt? (long, E24) `11-17` | 45 in 7 days, **CTR 13.16% on 114**, 68% average viewed | search 28 of 34 ("stablecoins", "genius act") | a circulating rumour as the title, checked by mechanism; the best crypto start since GTA 6. One video |
 | Squid Game Crypto Scam (long, E26) `11-19` | 26 in 5 days; **9,241 impressions at 0.01%** (its Short 4,867 at 0.02%) | search 10: "how to rug pull", "exit scam" | shown to how-to-scam searchers, as Rug pull and Meme coins were - a negative standout: impressions that are not interest |
+| Is the US Using Stablecoins to Reset Its Debt? (long, E24), update | **54 at 14 days, 78% average viewed**, 12.04% on 108 (11-24 to 12-05) | search 67 of 76 | still search; the only crypto long form since GTA 6 still drawing views every week (2026-12-07) |
 
 ## Formats, and whether they fit this channel
 
@@ -407,3 +408,15 @@ One line per branch: date, the term or channel, what it added.
   Television "Why Bitcoin looks worse than a Madoff-style ponzi scheme" 31.5k
   on 12k, 2.6x; Coinbase "Myth: Bitcoin is a Ponzi Scheme" 7.6k on 1.7k,
   4.5x. Proven on 4 channels. Teardown: `teardowns/is-bitcoin-a-ponzi-scheme.md`.
+- 2026-12-07, "how to not lose money in crypto" (`outliers`, 132 units): 7
+  standouts of 15, most of them investing advice - "never go broke" 850x,
+  profit-taking 479x and 22x, "untraceable transactions" 5.6x - **closed**
+  (advice, or worse). Open: Graham Stephan "He Bought 3 Bitcoins And Lost
+  Everything" **423x** (Short, a person's loss told as a story - the lane
+  of our `lost-wallet` pair, which titled the mechanism instead and took 11
+  views at 8 days); Alex Hormozi "I Wasted Money On Crypto..." 7.5x (a
+  named person's confession). News hook: Yahoo Finance "Bitcoin holders
+  just lost more money than ever before" 57k at 3 days - a fresh claim to
+  check by mechanism (E24 shape: realised losses, what the number counts).
+  Failing beside them: "6 Common Ways People Lose Money" 0.8x, "97% lose
+  money" 0.9x - the generic list loses to the one named person.

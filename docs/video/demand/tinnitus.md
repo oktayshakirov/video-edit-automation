@@ -14,7 +14,7 @@ exhausted, with the date.
 - [x] ringing in ears (2026-11-24, mostly relief promises - closed; a product checked and the plain "why" are open)
 - [x] tinnitus at night / can't sleep tinnitus (2026-11-03, proven: multi-hour beds and night tips)
 - [x] tinnitus spikes (2026-10-25) / [ ] tinnitus suddenly louder
-- [ ] does tinnitus go away
+- [x] does tinnitus go away (2026-12-07, a doctor's plain answer; cure stories closed)
 - [ ] tinnitus relief sounds / tinnitus masking
 - [x] tinnitus in one ear (2026-10-28)
 - [ ] tinnitus and anxiety / stress
@@ -139,6 +139,8 @@ channel. Read `traffic` before crediting a title.
 
 | 2:1 Breathing + White Noise, 1 hour `11-11` | **282 YouTube in 6 days**, 2,984 impressions, CTR 5.66%, avg view 6.6 min; Facebook 340 | 111 of 130 sourced suggested | the second white-noise session and the second-best session; 4-7-8 + White Noise (550) is the first. Masking noise people know by name, not a themed ambience. Jungle, space and fire hours sit at 25-49 (11-17 review) |
 | Play This White Noise Just Below Your Tinnitus (Short) `11-11` | 415 YouTube in 6 days, 12.4s a view | Shorts feed | the masking instruction ("just below") on a known noise; the rain Short of the same shape took 135 |
+| Green Noise + 4-6 Breathing, 1 hour `11-25` | **247 YouTube in 12 days** (20.6 a day), 1,796 impressions at 8.63% - the most on the channel 11-24 to 12-05; its Short 16.2s a view, opens 158% | 170 of 206 suggested | a named noise colour people search ("green noise"), fed by the white/brown sessions before it (2026-12-07) |
+| High Frequency White Noise + sigh, 1 hour `11-23` | 200 YouTube at 14 days, 7.56% on 1,071 | suggested 90, **browse 63** | the first session with real browse traffic; white noise again (2026-12-07) |
 
 ## Formats, and whether they fit this channel
 
@@ -229,3 +231,19 @@ One line per branch: date, the term or channel, what it added.
   check 133x (a product people buy, judged on evidence - the ranking's
   cousin), TED-Ed's plain "what's that ringing" 13.2x, a hospital Short
   naming the symptom 60x. Channels to follow next: KIMS Arete, Northwell.
+- 2026-12-07, "does tinnitus go away" (`outliers`, 126 units): 10 standouts
+  of 15. Closed: Vik Veer "How I Cured My Tinnitus" 709x and SpineCare's
+  instant-relief pair (119x, 76x) - cure and relief promises. Open: House
+  Institute "Ear Doctor Shares 5 Facts about Tinnitus" again (2136x, the
+  11-10 standout, now found from a second seed), UCI Otolaryngology's
+  Shorts "Is tinnitus ringing or buzzing?" 993x and **"Is tinnitus an ear
+  problem or a brain problem?" 373x** - the title our `BsCgHmvdmGs` long
+  carries at 0-0.56% CTR, so the subject draws and our long does not (a
+  hospital on camera vs a faceless explainer); Timpanogos "Does Tinnitus
+  Ever Stop? The Real Answer" 11.7x; Treble "Can Tinnitus Disappear After
+  Years?" 6.4x (Short); Doctor Cliff "Can Tinnitus Go Away On Its Own?"
+  3.3x. Failing on the same page: Treble "Will My Tinnitus Go Away By
+  Itself?" 0.4x, Top Doctors UK 0.4x. The question is proven on four
+  channels; the winners answer it plainly ("the real answer"), the losers
+  hedge in the title. Health limit: the answer is how often new tinnitus
+  fades and what habituation is, never a promise it will.
