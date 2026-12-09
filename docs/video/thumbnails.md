@@ -1298,3 +1298,7 @@ first covers put "MISTAKE 1" at y 120 and lost it on the grid.
 ### A prop from the story (2026-11-29, lost-wallet)
 
 When the recent covers already show devices beside stacked headlines, try an object from the opening scene. On lost-wallet the headline is printed on a railway lost-property tag attached to the device. Compare at 320 px alongside the channel’s recent covers.
+
+**Keep the long cover's bottom right corner clear** (2026-12-09, claude-vs-whales):
+YouTube's duration badge covers about the last 125 x 60 px of a 1280x720 cover
+(from x ~1155, y ~610). A headline along the bottom edge ends before x ~1100.

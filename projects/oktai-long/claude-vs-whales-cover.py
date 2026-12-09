@@ -221,7 +221,9 @@ def long_cover(face: Path, out: Path) -> Path:
     f = him(712, face)
     fx = W - f.width + 262
     base.alpha_composite(f, (fx, H - f.height + 8))
-    headline(base, [("BEAT THE ", WHITE), ("WHALES?", YELLOW)], (30, 560), 104)
+    # 94, not 104: YouTube's duration badge sits on the bottom right and covered "S?"
+    # (2026-12-09). At 94 the line ends at x 1089, a small gap before the badge (~1155).
+    headline(base, [("BEAT THE ", WHITE), ("WHALES?", YELLOW)], (30, 570), 94)
     out.parent.mkdir(parents=True, exist_ok=True)
     base.convert("RGB").save(out, quality=93)
     return out
