@@ -885,7 +885,7 @@ orbit), 2:1 (tranquil zenith), coherent 6-6 (soft flames), triangle 4-4-4
 (fan noise), box again (pink noise), physiological sigh 3-1-6 (high
 frequency white noise), 4-6 on the clock (green noise), 4-6 on the ring
 (deep brown), 2:1 on the clock (crickets), 6-6 on the ring (soft white noise), box on
-the clock (ocean waves). Pick one off this
+the clock (ocean waves), 4-7-8 on the path (grey noise). Pick one off this
 list's tail, or a new one, rather than the last session's.
 
 ## The intro
@@ -946,7 +946,8 @@ for; a theme is a nice second layer, not the reason to click.
   channel already has drew a third of the clicks - Deep Brown Noise 2.38%
   (after Brown, 11-18) and Soft White Noise 2.33% (after two white-noise
   hours), against 7-12% for sounds new to the channel. Prefer a sound the
-  channel has not had yet (grey noise, ocean waves) until the 14-day read.
+  channel has not had yet until the 14-day read (ocean waves shipped
+  2026-12-07, grey noise 2026-12-10; Velvet Night is the last new colour).
 
 **One 8-hour sleep bed, as a probe.** The niche's biggest lane is the 9-10
 hour bed (2-5M views a video, 94-16,000x, `demand/tinnitus.md` 11-17
@@ -1025,7 +1026,8 @@ queue is done.** Picked by taste since: `green-noise-46-breathing`
 (4-6, clock, 2026-11-25). Then `deep-brown-46-breathing` (4-6, ring, 2026-11-30), then
 `crickets-21-breathing` (2:1, clock, 2026-12-02), then
 `soft-white-noise-66-breathing` (6-6, ring, 2026-12-04), then
-`ocean-waves-box-breathing` (box 4-4-4-4, clock, 2026-12-07). Use the published session cover as the layout reference for both formats. Go round again picking the exercise and guide by taste
+`ocean-waves-box-breathing` (box 4-4-4-4, clock, 2026-12-07), then
+`grey-noise-478-breathing` (4-7-8, path, 2026-12-10). Use the published session cover as the layout reference for both formats. Go round again picking the exercise and guide by taste
 (E13's verdict, `experiments.md`), never the same pair as the last
 session.
 
@@ -1058,7 +1060,11 @@ that pass at 60 minutes.
 intro holds 24s of `luna`: about 40 words in five cards. The first fan-noise
 intro ran 54 words in six cards, read 30.9s, and the render refused it.
 `build_narration_aligned(..., gap=0.55, **profile_args("luna"))` on
-`INTRO` gives the number in a few seconds from the cache.
+`INTRO` gives the number in a few seconds from the cache. A 36s intro holds 30s:
+`grey-noise-478-breathing`'s first intro, 50 words in five cards (4-7-8
+spelled out and the hold line), read 30.0s and was refused; cutting four
+words passed it. **Time it before starting the hour, not by the hour's
+failure** - the Short's success says nothing about the long intro.
 
 **Copy:**
 - **The title leads with the exercise as people type it:** "6-6-6-6 Box
